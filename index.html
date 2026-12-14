@@ -1,0 +1,2622 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Учебный центр — запись на курсы и уроки</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%93%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#f3f5fb; --card:#ffffff; --ink:#1e2338; --muted:#5c657e;
+    --brand:#4f46e5; --brand-2:#7c3aed; --brand-soft:#eef0ff;
+    --ok:#15803d; --ok-soft:#e9f9ef; --warn:#b45309; --danger:#dc2626;
+    --border:#e3e7f2; --ring:rgba(79,70,229,.35);
+    --radius:16px;
+    --shadow-sm:0 1px 2px rgba(23,25,60,.06),0 1px 6px rgba(23,25,60,.06);
+    --shadow-md:0 8px 24px rgba(23,25,60,.12);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+    background:
+      radial-gradient(900px 420px at 85% -10%,rgba(124,58,237,.10),transparent 60%),
+      radial-gradient(700px 380px at -10% 0%,rgba(79,70,229,.10),transparent 55%),
+      var(--bg);
+    color:var(--ink); line-height:1.55; min-height:100vh;
+  }
+  h1,h2,h3{line-height:1.25;margin:0}
+  p{margin:0}
+  button{font:inherit}
+  a{color:var(--brand)}
+  img{display:block}
+  :focus-visible{outline:3px solid var(--ring);outline-offset:2px;border-radius:8px}
+
+  /* ---------- экраны ---------- */
+  .screen{display:none}
+  .screen.active{display:block}
+  .container{max-width:1080px;margin:0 auto;padding:26px 18px 70px}
+  .container-narrow{max-width:760px;margin:0 auto;padding:26px 18px 70px}
+
+  /* ---------- страница входа/регистрации ---------- */
+  #auth-screen{min-height:100vh;display:none}
+  #auth-screen.active{display:flex;align-items:stretch}
+  .auth-wrap{
+    flex:1;display:grid;grid-template-columns:1.05fr .95fr;gap:0;
+    background:linear-gradient(135deg,#4338ca 0%,#6d28d9 55%,#7c3aed 100%);
+  }
+  .auth-hero{
+    color:#fff;padding:56px 48px;display:flex;flex-direction:column;justify-content:center;gap:22px;
+    background:
+      radial-gradient(480px 260px at 90% 8%,rgba(255,255,255,.16),transparent 60%),
+      radial-gradient(420px 300px at 5% 95%,rgba(255,255,255,.10),transparent 55%);
+  }
+  .brand-line{display:flex;align-items:center;gap:12px;font-weight:700;font-size:20px;letter-spacing:.2px}
+  .brand-mark{
+    width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;
+    background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);
+  }
+  .auth-hero h1{font-size:clamp(26px,3.4vw,40px);font-weight:800;letter-spacing:-.4px}
+  .hero-figure{margin-top:6px;max-width:470px}
+  .hero-figure svg{width:100%;height:auto;display:block;filter:drop-shadow(0 20px 44px rgba(23,20,80,.35))}
+  .auth-form-side{display:flex;align-items:center;justify-content:center;padding:44px 24px;background:var(--bg)}
+  .auth-card{
+    width:100%;max-width:440px;background:var(--card);border:1px solid var(--border);
+    border-radius:20px;box-shadow:var(--shadow-md);padding:26px 26px 22px;
+  }
+  .auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#eef1f8;border-radius:12px;padding:5px;margin-bottom:20px}
+  .auth-tab{
+    border:0;background:transparent;padding:9px 10px;border-radius:9px;font-weight:600;color:var(--muted);cursor:pointer;
+  }
+  .auth-tab.active{background:#fff;color:var(--ink);box-shadow:var(--shadow-sm)}
+
+  .field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+  .field label{font-size:13.5px;font-weight:600;color:#3c4358}
+  .field input,.field textarea,.field select{
+    border:1.5px solid var(--border);border-radius:11px;padding:10px 12px;font:inherit;background:#fff;color:var(--ink);
+  }
+  .field textarea{resize:vertical;min-height:84px}
+  .field input:focus,.field textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--ring)}
+  .form-error{color:var(--danger);font-size:13px;min-height:18px;margin:-6px 0 8px}
+
+  .demo-hint{
+    margin-top:14px;font-size:12.5px;color:var(--muted);background:#f6f7fd;border:1px dashed var(--border);
+    border-radius:10px;padding:8px 10px;
+  }
+  .demo-hint code{background:#eceefb;border-radius:6px;padding:1px 6px;font-size:12px}
+
+  /* ---------- кнопки ---------- */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    border:1.5px solid transparent;border-radius:12px;padding:10px 18px;font-weight:600;font-size:14.5px;
+    cursor:pointer;transition:transform .12s, box-shadow .15s, background .15s, border-color .15s;
+    text-decoration:none;color:var(--ink);background:#eef1f8;
+  }
+  .btn:hover{transform:translateY(-1px)}
+  .btn:active{transform:translateY(0)}
+  .btn-primary{background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;box-shadow:0 6px 16px rgba(79,70,229,.30)}
+  .btn-primary:hover{box-shadow:0 8px 20px rgba(79,70,229,.38)}
+  .btn-ghost{background:transparent;border-color:var(--border);color:var(--ink)}
+  .btn-ghost:hover{background:#f5f6fc}
+  .btn-soft{background:var(--brand-soft);color:var(--brand)}
+  .btn-ok{background:var(--ok-soft);color:var(--ok);border-color:#bfe8cd}
+  .btn-danger{background:#fee9e9;color:var(--danger)}
+  .btn-block{width:100%}
+  .btn-sm{padding:7px 12px;font-size:13.5px;border-radius:10px}
+
+  /* ---------- верхняя панель приложения ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:30;
+    display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;
+    padding:16px 22px 12px; /* отступ кнопок от верхнего края */
+    background:rgba(255,255,255,.88);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);
+  }
+  .topbar-side{display:flex;align-items:center;gap:10px;min-width:0}
+  .topbar-side.right{justify-content:flex-end}
+  .topbar-center{display:flex;gap:10px;justify-content:center}
+  .nav-btn{
+    border:1.5px solid var(--border);background:#fff;border-radius:999px;padding:9px 22px;
+    font-weight:600;font-size:14.5px;color:var(--muted);cursor:pointer;transition:all .15s;
+  }
+  .nav-btn:hover{color:var(--ink);border-color:#cdd4ea}
+  .nav-btn.active{
+    background:linear-gradient(135deg,var(--brand),var(--brand-2));border-color:transparent;color:#fff;
+    box-shadow:0 5px 14px rgba(79,70,229,.32);
+  }
+  .user-chip{display:flex;align-items:center;gap:9px;max-width:250px}
+  .user-avatar{
+    flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:15px;
+    background:var(--brand-soft);border:1.5px solid #dfe3ff;
+  }
+  .user-chip .u-name{font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .user-chip .u-role{font-size:11.5px;color:var(--muted)}
+  .admin-only{display:none}
+  body.is-admin .admin-only{display:inline-flex}
+
+  /* ---------- заголовки разделов ---------- */
+  .section-head{margin-bottom:20px}
+  .section-head h2{font-size:clamp(22px,2.6vw,30px);font-weight:800;letter-spacing:-.3px}
+  .section-head p{color:var(--muted);margin-top:5px}
+
+  /* ---------- поиск ---------- */
+  .search-bar{position:relative;margin:0 0 22px}
+  .search-bar .search-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);opacity:.55;font-size:15px}
+  .search-bar input{
+    width:100%;padding:12px 16px 12px 42px;border-radius:14px;border:1.5px solid var(--border);
+    font:inherit;background:#fff;box-shadow:var(--shadow-sm);
+  }
+  .search-bar input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--ring)}
+
+  /* ---------- карточки курсов ---------- */
+  .grid-courses{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:20px}
+  .course-card{
+    display:flex;flex-direction:column;text-align:left;background:var(--card);border:1px solid var(--border);
+    border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-sm);cursor:pointer;padding:0;
+    transition:transform .16s, box-shadow .16s, border-color .16s;
+  }
+  .course-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md);border-color:#d5dbf0}
+  .course-thumb{aspect-ratio:16/9;width:100%;object-fit:cover;background:#e9ecf7}
+  .course-body{padding:15px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+  .course-title{font-size:16.5px;font-weight:700}
+  .course-desc{
+    color:var(--muted);font-size:13.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .course-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+  .chip{
+    font-size:12.5px;font-weight:600;border-radius:999px;padding:4px 11px;background:#f1f3fb;color:#414a63;
+  }
+  .chip.price{background:var(--brand-soft);color:var(--brand)}
+  .chip.ok{background:var(--ok-soft);color:var(--ok)}
+  .badge-role{
+    display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 11px;font-size:12px;font-weight:700;
+  }
+  .badge-role.student{background:var(--brand-soft);color:var(--brand)}
+  .badge-role.admin{background:#fff4e5;color:var(--warn)}
+
+  .empty{
+    border:2px dashed var(--border);border-radius:var(--radius);padding:38px 22px;text-align:center;color:var(--muted);
+    background:rgba(255,255,255,.6);
+  }
+  .empty .empty-emoji{font-size:34px;margin-bottom:8px}
+
+  /* ---------- страница курса ---------- */
+  .course-hero{
+    background:var(--card);border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow-sm);
+    overflow:hidden;margin-bottom:22px;
+  }
+  .course-hero img{width:100%;aspect-ratio:21/8;object-fit:cover;background:#e9ecf7}
+  .course-hero-body{padding:20px 24px 24px;text-align:center}
+  .course-hero-body .kicker{font-size:12.5px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--brand);margin-bottom:6px}
+  .course-hero-body h2{font-size:clamp(22px,3vw,32px);font-weight:800;letter-spacing:-.4px}
+  .course-hero-body .desc{color:var(--muted);margin:12px auto 0;max-width:62ch}
+  .course-hero-meta{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .course-actions{display:flex;justify-content:center;gap:12px;margin-top:18px;flex-wrap:wrap}
+
+  .panel{
+    background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm);
+    padding:20px 22px;margin-bottom:22px;
+  }
+  .panel h3{font-size:18px;font-weight:800;margin-bottom:4px}
+  .panel .panel-sub{color:var(--muted);font-size:13.5px;margin-bottom:14px}
+
+  .lesson-list{display:flex;flex-direction:column;gap:10px}
+  .lesson{border:1.5px solid var(--border);border-radius:13px;overflow:hidden;background:#fff}
+  .lesson-btn{
+    width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:13px 16px;
+    background:#fff;border:0;cursor:pointer;font:inherit;
+  }
+  .lesson-btn:hover{background:#f7f8fd}
+  .lesson-num{
+    flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:13.5px;
+    background:var(--brand-soft);color:var(--brand);
+  }
+  .lesson-btn .l-title{font-weight:600;font-size:14.5px}
+  .lesson-btn .l-dur{color:var(--muted);font-size:12.5px;margin-left:auto;white-space:nowrap}
+  .lesson-btn .l-arrow{color:var(--muted);font-size:12px}
+  .lesson.is-locked{opacity:.62;background:#f7f8fc}
+  .lesson.is-locked .lesson-btn{cursor:default}
+  .lesson.is-locked .lesson-btn:hover{background:#fff}
+  .l-lock{color:var(--muted);font-size:12px;font-weight:600;white-space:nowrap}
+
+  .lesson-video{width:100%;aspect-ratio:16/9;border-radius:12px;background:#0f1226;display:block}
+  .video-embed{position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;background:#0f1226}
+  .video-embed iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .lesson-video-max{width:auto;max-width:100%;max-height:70vh;margin:0 auto}
+  .video-note{
+    border:2px dashed var(--border);border-radius:12px;padding:14px 16px;
+    color:var(--muted);font-size:14px;background:#fbfcff;
+  }
+  .video-placeholder{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:200px;
+    border:2px dashed var(--border);border-radius:12px;color:var(--muted);background:#fbfcff;text-align:center;padding:16px;
+  }
+  .video-placeholder .vp-ico{font-size:30px}
+  .lesson-text{color:var(--ink);font-size:14.5px;line-height:1.65}
+  .locked-note{
+    display:flex;gap:12px;align-items:flex-start;background:#fff8e9;border:1px solid #f3ddb0;border-radius:13px;
+    padding:14px 16px;color:#7a5410;font-size:14px;
+  }
+
+  /* ---------- оплата курса ---------- */
+  .pay-form{max-width:560px;margin:0 auto}
+  .pay-course{display:flex;gap:14px;align-items:center;margin-bottom:18px}
+  .pay-course img{width:130px;aspect-ratio:16/9;border-radius:10px;object-fit:cover;background:#eef1f8;flex:none}
+  .pay-course .t{font-weight:700;font-size:15.5px}
+  .pay-course .s{color:var(--muted);font-size:13px}
+  .pay-course .chip{margin-left:auto;flex:none}
+  .enroll-note{color:var(--muted);font-size:14px}
+
+  /* ---------- наставники курса ---------- */
+  .mentor-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+  .mentor-card{
+    display:flex;gap:14px;align-items:flex-start;border:1.5px solid var(--border);border-radius:14px;
+    padding:14px 16px;background:#fbfcff;
+  }
+  .mentor-avatar{
+    flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;
+    font-weight:800;font-size:15px;letter-spacing:.5px;
+    background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;
+  }
+  .mentor-info{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .mentor-info .m-name{font-weight:700;font-size:14.5px}
+  .mentor-info .m-role{font-size:12.5px;font-weight:600;color:var(--brand)}
+  .mentor-info .m-about{color:var(--muted);font-size:13px;line-height:1.5}
+
+  /* ---------- админ: форма курса ---------- */
+  .admin-form{max-width:620px;margin:0 auto}
+  .img-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .img-preview{
+    width:170px;aspect-ratio:16/9;border-radius:11px;border:1.5px solid var(--border);object-fit:cover;background:#eef1f8;
+  }
+  .file-label{
+    display:inline-flex;align-items:center;gap:8px;border:1.5px dashed #c7cdec;border-radius:11px;padding:9px 14px;
+    cursor:pointer;font-size:13.5px;font-weight:600;color:var(--brand);background:var(--brand-soft);
+  }
+  .file-label input{display:none}
+  .file-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+  .file-row{
+    display:flex;align-items:center;gap:10px;padding:10px 13px;border:1.5px solid var(--border);border-radius:12px;background:#fff;
+  }
+  .file-name{font-size:14px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+  .file-meta{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+  .file-row .btn{margin-left:auto;flex-shrink:0}
+  .file-del{margin-left:auto;border:0;background:none;color:var(--danger);font-size:12.5px;font-weight:600;cursor:pointer;padding:2px 4px;flex-shrink:0}
+  .file-del:hover{text-decoration:underline}
+  .admin-course-row{
+    display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--border);border-radius:13px;background:#fff;
+  }
+  .admin-course-row + .admin-course-row{margin-top:10px}
+  .admin-course-row img{width:64px;aspect-ratio:16/9;border-radius:8px;object-fit:cover;background:#eef1f8}
+  .admin-course-row .t{font-weight:700;font-size:14px}
+  .admin-course-row .s{color:var(--muted);font-size:12.5px}
+  .admin-course-row .acts{margin-left:auto;display:flex;gap:8px}
+
+  /* ---------- админ: управление администраторами ---------- */
+  .admin-user-row{
+    display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--border);border-radius:13px;background:#fff;
+  }
+  .admin-user-row + .admin-user-row{margin-top:10px}
+  .admin-user-row .u-ava{
+    flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
+    font-weight:800;font-size:14px;background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;
+  }
+  .admin-user-row .t{font-weight:700;font-size:14px}
+  .admin-user-row .s{color:var(--muted);font-size:12.5px}
+  .admin-user-row .acts{margin-left:auto;display:flex;gap:8px}
+
+  /* ---------- тест урока ---------- */
+  .quiz-chip{background:#ede9fe;color:#6d28d9}
+  .quiz-top{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin-bottom:4px}
+  .quiz-timer{
+    flex:none;display:inline-flex;align-items:center;gap:7px;font-weight:800;font-size:17px;font-variant-numeric:tabular-nums;
+    background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:9px 14px;box-shadow:var(--shadow-sm);
+  }
+  .quiz-timer.low{color:var(--danger);border-color:#f2b8b8;background:#fff5f5}
+  .quiz-q{padding:16px 18px}
+  .quiz-q-title{display:flex;gap:10px;align-items:flex-start;font-weight:700;font-size:15px;margin-bottom:8px}
+  .q-num{
+    flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;
+    background:var(--brand-soft);color:var(--brand);font-size:13.5px;font-weight:800;
+  }
+  .quiz-opt{
+    position:relative;display:flex;gap:10px;align-items:center;border:1.5px solid var(--border);border-radius:11px;
+    padding:10px 13px;margin-top:8px;cursor:pointer;font-size:14px;background:#fff;transition:border-color .12s, background .12s;
+  }
+  .quiz-opt:hover{border-color:#c7cdec;background:#f8f9ff}
+  .quiz-opt:focus-within{border-color:var(--brand)}
+  .quiz-opt.checked{border-color:var(--brand);background:var(--brand-soft)}
+  .quiz-opt input{position:absolute;opacity:0;pointer-events:none}
+  .quiz-opt-dot{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid #c4cade;transition:all .12s}
+  .quiz-opt input:checked ~ .quiz-opt-dot{border-color:var(--brand);background:var(--brand);box-shadow:inset 0 0 0 3px #fff}
+  .quiz-row{border:1.5px dashed #c7cdec;border-radius:12px;padding:12px;margin-bottom:10px;background:#fbfcff}
+  .quiz-row-head{display:flex;align-items:center;margin-bottom:2px}
+  .quiz-row-num{font-weight:800;font-size:13px;color:var(--brand)}
+  .quiz-row-del{margin-left:auto;border:0;background:none;color:var(--danger);font-size:12.5px;font-weight:600;cursor:pointer;padding:2px 4px}
+  .quiz-row-del:hover{text-decoration:underline}
+  .quiz-row input{width:100%;border:1.5px solid var(--border);border-radius:10px;padding:9px 11px;font:inherit;margin-top:8px;background:#fff;color:var(--ink)}
+  .quiz-row input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--ring)}
+  .hint-line{display:block;font-size:12.5px;color:var(--muted);margin-top:6px}
+  .quiz-score{font-size:46px;font-weight:800;letter-spacing:-1px;line-height:1.1}
+  .quiz-verdict{font-weight:700;font-size:16px;margin-top:4px}
+  .quiz-verdict.ok{color:var(--ok)}
+  .quiz-verdict.warn{color:var(--warn)}
+  .quiz-verdict.bad{color:var(--danger)}
+  .quiz-rev{border-left:3px solid var(--border);padding:2px 0 2px 12px;margin-top:12px;font-size:14px}
+  .quiz-rev.ok{border-color:#22c55e}
+  .quiz-rev.bad{border-color:var(--danger)}
+  .quiz-rev .r-q{font-weight:600;margin-bottom:2px}
+  .quiz-rev .r-a{color:var(--muted);font-size:13px}
+
+  /* ---------- прочее ---------- */
+  .back-link{
+    display:inline-flex;align-items:center;gap:7px;color:var(--muted);text-decoration:none;font-size:14px;
+    font-weight:600;margin-bottom:14px;cursor:pointer;background:none;border:0;padding:4px 2px;
+  }
+  .back-link:hover{color:var(--brand)}
+  .results-label{font-weight:800;font-size:15px;margin:22px 0 12px}
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;
+    background:#23283f;color:#fff;padding:11px 20px;border-radius:12px;font-size:14px;font-weight:600;
+    box-shadow:var(--shadow-md);transition:opacity .22s, transform .22s;z-index:60;max-width:min(92vw,480px);text-align:center;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* ---------- модальное подтверждение ---------- */
+  .modal-backdrop{
+    position:fixed;inset:0;background:rgba(23,26,44,.45);
+    display:none;align-items:center;justify-content:center;z-index:70;padding:20px;
+  }
+  .modal-backdrop.open{display:flex}
+  .modal-card{
+    background:#fff;border-radius:18px;box-shadow:0 24px 60px rgba(23,26,44,.28);
+    width:min(420px,100%);padding:28px 26px 24px;text-align:center;
+    animation:modal-pop .18s ease-out;
+  }
+  @keyframes modal-pop{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+  .modal-ico{
+    width:56px;height:56px;border-radius:50%;display:grid;place-items:center;margin:0 auto 14px;
+    font-size:26px;background:var(--brand-soft);
+  }
+  .modal-ico.danger{background:#fee9e9}
+  .modal-card h4{font-size:18.5px;font-weight:800;margin-bottom:6px}
+  .modal-card p{color:var(--muted);font-size:14px;line-height:1.55;margin-bottom:18px}
+  .modal-actions{display:flex;gap:10px}
+  .modal-actions .btn{flex:1}
+  @media (prefers-reduced-motion:reduce){.modal-card{animation:none}}
+
+  @media (max-width:860px){
+    .auth-wrap{grid-template-columns:1fr}
+    .auth-hero{padding:40px 28px 30px}
+    .auth-form-side{padding:26px 16px 40px}
+  }
+  @media (max-width:720px){
+    .topbar{grid-template-columns:1fr;justify-items:center;row-gap:10px;padding:14px 14px 12px}
+    .topbar-center{order:-1;width:100%}
+    .topbar-side.left{justify-content:flex-start;width:100%}
+    .topbar-side.right{justify-content:flex-end;width:100%}
+  }
+  @media print{
+    .topbar,.toast{display:none}
+    body{background:#fff}
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= 1 СТРАНИЦА: РЕГИСТРАЦИЯ (ученик / администратор) ================= -->
+<div id="auth-screen" class="active">
+  <div class="auth-wrap">
+    <div class="auth-hero">
+      <div class="brand-line"><span class="brand-mark">🎓</span> Учебный центр «Знание»</div>
+      <h1>Курсы, запись и уроки — в одном месте</h1>
+      <div class="hero-figure">
+        <svg viewBox="0 0 560 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Иллюстрация: видеоурок, конспект и выполненные задания">
+          <defs>
+            <linearGradient id="hgrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#6366f1"/>
+              <stop offset="1" stop-color="#a855f7"/>
+            </linearGradient>
+            <filter id="hshadow" x="-40%" y="-40%" width="180%" height="180%">
+              <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#1e1b4b" flood-opacity="0.32"/>
+            </filter>
+          </defs>
+          <circle cx="504" cy="48" r="26" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2"/>
+          <circle cx="34" cy="322" r="13" fill="rgba(255,255,255,.16)"/>
+          <path d="M96 44l4.6 11.4L112 60l-11.4 4.6L96 76l-4.6-11.4L80 60l11.4-4.6z" fill="rgba(255,255,255,.75)"/>
+          <path d="M522 292l3.4 8.6 8.6 3.4-8.6 3.4-3.4 8.6-3.4-8.6-8.6-3.4 8.6-3.4z" fill="rgba(255,255,255,.5)"/>
+          <path d="M120 296c60 44 250 54 344-38" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="2.5" stroke-dasharray="1 11" stroke-linecap="round"/>
+          <g filter="url(#hshadow)">
+            <rect x="50" y="88" width="222" height="172" rx="20" fill="rgba(255,255,255,.17)"/>
+          </g>
+          <rect x="74" y="116" width="150" height="12" rx="6" fill="rgba(255,255,255,.8)"/>
+          <rect x="74" y="142" width="118" height="10" rx="5" fill="rgba(255,255,255,.5)"/>
+          <rect x="74" y="164" width="134" height="10" rx="5" fill="rgba(255,255,255,.5)"/>
+          <rect x="74" y="186" width="96" height="10" rx="5" fill="rgba(255,255,255,.5)"/>
+          <g filter="url(#hshadow)">
+            <rect x="366" y="64" width="152" height="152" rx="20" fill="#ffffff" fill-opacity="0.96"/>
+          </g>
+          <circle cx="394" cy="98" r="11" fill="#22c55e"/>
+          <path d="M389 98l4 4 7-8" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="413" y="92" width="86" height="11" rx="5.5" fill="#e2e8f0"/>
+          <circle cx="394" cy="134" r="11" fill="#22c55e"/>
+          <path d="M389 134l4 4 7-8" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="413" y="128" width="72" height="11" rx="5.5" fill="#e2e8f0"/>
+          <circle cx="394" cy="170" r="11" fill="#e2e8f0"/>
+          <rect x="413" y="164" width="80" height="11" rx="5.5" fill="#eef2f7"/>
+          <g filter="url(#hshadow)">
+            <rect x="148" y="148" width="272" height="182" rx="22" fill="#ffffff"/>
+          </g>
+          <rect x="162" y="162" width="244" height="86" rx="14" fill="url(#hgrad)"/>
+          <circle cx="284" cy="205" r="26" fill="#ffffff" opacity="0.95"/>
+          <path d="M277 191l22 14-22 14z" fill="#6366f1"/>
+          <rect x="168" y="266" width="142" height="13" rx="6.5" fill="#334155"/>
+          <rect x="168" y="292" width="180" height="9" rx="4.5" fill="#e2e8f0"/>
+          <rect x="168" y="308" width="232" height="9" rx="4.5" fill="#eef2f7"/>
+          <rect x="168" y="308" width="128" height="9" rx="4.5" fill="url(#hgrad)"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="auth-form-side">
+      <div class="auth-card">
+        <div class="auth-tabs" role="tablist">
+          <button class="auth-tab active" id="tab-reg" type="button" onclick="authTab('reg')">Регистрация</button>
+          <button class="auth-tab" id="tab-login" type="button" onclick="authTab('login')">Вход</button>
+        </div>
+
+        <!-- регистрация -->
+        <form id="form-register" onsubmit="return doRegister(event)" novalidate>
+          <div class="field">
+            <label for="reg-name">Имя и фамилия</label>
+            <input id="reg-name" type="text" autocomplete="name" placeholder="Иван Иванов">
+          </div>
+          <div class="field">
+            <label for="reg-email">Электронная почта</label>
+            <input id="reg-email" type="email" autocomplete="email" placeholder="student@mail.ru">
+          </div>
+          <div class="field">
+            <label for="reg-pass">Пароль (минимум 4 символа)</label>
+            <input id="reg-pass" type="password" autocomplete="new-password" placeholder="••••••">
+          </div>
+          <p class="form-error" id="reg-error"></p>
+          <button class="btn btn-primary btn-block" type="submit">Зарегистрироваться</button>
+        </form>
+
+        <!-- вход -->
+        <form id="form-login" onsubmit="return doLogin(event)" novalidate style="display:none">
+          <div class="field">
+            <label for="log-email">Электронная почта</label>
+            <input id="log-email" type="email" autocomplete="email" placeholder="student@mail.ru">
+          </div>
+          <div class="field">
+            <label for="log-pass">Пароль</label>
+            <input id="log-pass" type="password" autocomplete="current-password" placeholder="••••••">
+          </div>
+          <p class="form-error" id="log-error"></p>
+          <button class="btn btn-primary btn-block" type="submit">Войти</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= ОСНОВНОЕ ПРИЛОЖЕНИЕ ================= -->
+<div id="app-shell" style="display:none">
+  <header class="topbar">
+    <div class="topbar-side left">
+      <div class="user-chip">
+        <span class="user-avatar" id="u-avatar">🎓</span>
+        <span>
+          <span class="u-name" id="u-name">—</span><br>
+          <span class="u-role" id="u-role">—</span>
+        </span>
+      </div>
+    </div>
+    <nav class="topbar-center" aria-label="Основная навигация">
+      <button class="nav-btn" id="nav-courses" onclick="showCourses()">Курсы</button>
+      <button class="nav-btn" id="nav-my" onclick="showMyCourses()">Мои курсы</button>
+    </nav>
+    <div class="topbar-side right">
+      <button class="nav-btn admin-only" id="nav-edit" onclick="showEditScreen()">✏️ Редактировать курсы</button>
+      <button class="nav-btn admin-only" id="nav-admins" onclick="showAdminsScreen()">🛡️ Администраторы</button>
+      <button class="btn btn-ghost btn-sm" onclick="logout()">Выйти</button>
+    </div>
+  </header>
+
+  <!-- 2.1 ВКЛАДКА «КУРСЫ» + ПОИСК КУРСОВ -->
+  <section class="screen" id="screen-courses">
+    <div class="container">
+      <div class="section-head">
+        <h2>Каталог курсов</h2>
+        <p>Выберите курс, чтобы посмотреть программу и открыть уроки: видео, текст и задания.</p>
+      </div>
+      <div class="search-bar">
+        <span class="search-icon">🔍</span>
+        <input id="global-search" type="search" placeholder="Поиск курсов: python, математика, дизайн…" oninput="globalSearch()">
+      </div>
+      <div id="courses-results"></div>
+    </div>
+  </section>
+
+  <!-- 2.2 ВКЛАДКА «МОИ КУРСЫ» -->
+  <section class="screen" id="screen-my">
+    <div class="container">
+      <div class="section-head">
+        <h2>Мои курсы</h2>
+        <p>Курсы, на которые вы записались после оплаты. Нажмите на курс, чтобы открыть уроки.</p>
+      </div>
+      <div id="my-results"></div>
+    </div>
+  </section>
+
+  <!-- 2.3 ВКЛАДКА «РЕДАКТИРОВАТЬ КУРСЫ» (только администратор) -->
+  <section class="screen" id="screen-edit">
+    <div class="container">
+      <div class="section-head" style="text-align:center">
+        <h2>Редактировать курсы</h2>
+        <p>Заполните карточку курса — он сразу появится в каталоге у учеников.</p>
+      </div>
+
+      <div class="panel admin-form">
+        <form onsubmit="return courseFormSubmit(event)" novalidate>
+          <input type="hidden" id="f-id" value="">
+          <div class="field">
+            <label for="f-title">Название курса</label>
+            <input id="f-title" type="text" placeholder="Например: Основы программирования на Python">
+          </div>
+          <div class="field">
+            <label for="f-image">Изображение курса (ссылка или файл)</label>
+            <div class="img-controls">
+              <input id="f-image" type="text" placeholder="https://… или data:image/…" oninput="updateImgPreview()" style="flex:1;min-width:200px">
+              <label class="file-label">📁 Файл
+                <input type="file" accept="image/*" onchange="onImageFile(this)">
+              </label>
+            </div>
+          </div>
+          <div class="field">
+            <label>Предпросмотр изображения</label>
+            <img id="f-img-preview" class="img-preview" alt="Предпросмотр изображения курса">
+          </div>
+          <div class="field">
+            <label for="f-desc">Описание курса</label>
+            <textarea id="f-desc" placeholder="Чему научится ученик, для кого курс, программа уроков…"></textarea>
+          </div>
+          <div class="field">
+            <label for="f-price">Стоимость курса, ₽</label>
+            <input id="f-price" type="number" min="0" step="100" placeholder="4900">
+          </div>
+          <div class="field">
+            <label for="f-lessons">Количество уроков</label>
+            <input id="f-lessons" type="number" min="1" max="24" step="1" placeholder="6">
+          </div>
+          <div class="field">
+            <label for="f-mentors">Наставники курса</label>
+            <textarea id="f-mentors" placeholder="Каждый наставник — с новой строки:&#10;Анна Соколова | Ведущий преподаватель | 8 лет опыта, проверяет задания"></textarea>
+          </div>
+          <p class="form-error" id="f-error"></p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-primary" type="submit" id="f-submit">Сохранить курс</button>
+            <button class="btn btn-ghost" type="button" onclick="resetCourseForm()">Очистить форму</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h3>Существующие курсы</h3>
+        <p class="panel-sub">Нажмите «Изменить», чтобы загрузить курс в карточку выше.</p>
+        <div id="admin-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2.4 ВКЛАДКА «АДМИНИСТРАТОРЫ» (только администратор) -->
+  <section class="screen" id="screen-admins">
+    <div class="container">
+      <div class="section-head" style="text-align:center">
+        <h2>Администраторы</h2>
+        <p>Добавьте нового администратора — он сможет управлять курсами вместе с вами.</p>
+      </div>
+
+      <div class="panel admin-form">
+        <form onsubmit="return addAdminFormSubmit(event)" novalidate>
+          <div class="field">
+            <label for="a-name">Имя администратора</label>
+            <input id="a-name" type="text" placeholder="Например: Мария Иванова">
+          </div>
+          <div class="field">
+            <label for="a-email">Электронная почта</label>
+            <input id="a-email" type="email" placeholder="admin2@gmail.com">
+          </div>
+          <div class="field">
+            <label for="a-pass">Пароль для входа</label>
+            <input id="a-pass" type="text" placeholder="Минимум 4 символа">
+          </div>
+          <p class="form-error" id="a-error"></p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-primary" type="submit">Добавить администратора</button>
+            <button class="btn btn-ghost" type="button" onclick="resetAdminForm()">Очистить форму</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h3>Текущие администраторы</h3>
+        <p class="panel-sub">Новый администратор входит на вкладке «Вход» со своей почтой и паролем.</p>
+        <div id="admins-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 СТРАНИЦА: КУРС -->
+  <section class="screen" id="screen-course">
+    <div class="container-narrow">
+      <button class="back-link" onclick="backFromCourse()">← Назад к списку курсов</button>
+      <div id="course-page"></div>
+    </div>
+  </section>
+
+  <!-- СТРАНИЦА УРОКА: видео, текст, задания -->
+  <section class="screen" id="screen-lesson">
+    <div class="container-narrow">
+      <button class="back-link" onclick="backFromLesson()">← Назад к курсу</button>
+      <div id="lesson-page"></div>
+    </div>
+  </section>
+
+  <!-- СТРАНИЦА ТЕСТА УРОКА: вопросы с выбором ответа и время на прохождение -->
+  <section class="screen" id="screen-quiz">
+    <div class="container-narrow">
+      <button class="back-link" onclick="backFromQuiz()">← Назад к уроку</button>
+      <div id="quiz-page"></div>
+    </div>
+  </section>
+
+  <!-- СТРАНИЦА ОПЛАТЫ: запись на курс после оплаты -->
+  <section class="screen" id="screen-payment">
+    <div class="container-narrow">
+      <button class="back-link" onclick="backFromPayment()">← Назад к курсу</button>
+      <div id="payment-page"></div>
+    </div>
+  </section>
+
+</div>
+
+<!-- модальное подтверждение: выход, удаление курса -->
+<div class="modal-backdrop" id="modal-backdrop" onclick="if(event.target===this)closeModal(false)">
+  <div class="modal-card" role="alertdialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-text">
+    <div class="modal-ico" id="modal-ico" aria-hidden="true">🚪</div>
+    <h4 id="modal-title"></h4>
+    <p id="modal-text"></p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="modal-cancel" type="button" onclick="closeModal(false)">Отмена</button>
+      <button class="btn btn-primary" id="modal-ok" type="button" onclick="closeModal(true)">Выйти</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+
+/* ================== ХРАНИЛИЩЕ ДАННЫХ (localStorage) ================== */
+var store = (function () {
+  try {
+    var t = '__probe__';
+    localStorage.setItem(t, '1');
+    localStorage.removeItem(t);
+    return localStorage;
+  } catch (e) {
+    var mem = {};
+    return {
+      getItem: function (k) { return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null; },
+      setItem: function (k, v) { mem[k] = String(v); },
+      removeItem: function (k) { delete mem[k]; }
+    };
+  }
+})();
+
+var DB_KEY = 'kc_db_v2';
+var SESSION_KEY = 'kc_session_v1';
+
+function uid(prefix) {
+  return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+}
+
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function money(n) {
+  n = Number(n) || 0;
+  return n.toLocaleString('ru-RU') + ' ₽';
+}
+function plural(n, one, few, many) {
+  n = Math.abs(n) % 100;
+  var n1 = n % 10;
+  if (n > 10 && n < 20) return many;
+  if (n1 > 1 && n1 < 5) return few;
+  if (n1 === 1) return one;
+  return many;
+}
+
+function initials(name) {
+  var parts = String(name || '').trim().split(/\s+/).slice(0, 2);
+  var out = '';
+  for (var i = 0; i < parts.length; i++) out += parts[i].charAt(0).toUpperCase();
+  return out || '?';
+}
+
+/* генерирует встроенную SVG-картинку (работает без интернета) */
+function svgImage(emoji, c1, c2) {
+  var svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360">' +
+    '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+    '<stop offset="0" stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '"/>' +
+    '</linearGradient></defs>' +
+    '<rect width="640" height="360" fill="url(#g)"/>' +
+    '<circle cx="560" cy="40" r="130" fill="rgba(255,255,255,0.14)"/>' +
+    '<circle cx="70" cy="330" r="100" fill="rgba(255,255,255,0.10)"/>' +
+    '<text x="320" y="196" font-size="120" text-anchor="middle" dominant-baseline="middle">' + emoji + '</text>' +
+    '</svg>';
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
+var FALLBACK_IMG = svgImage('🖼️', '#94a3b8', '#cbd5e1');
+
+/* ================== БОЛЬШИЕ ФАЙЛЫ УРОКОВ (IndexedDB) ==================
+   Обычное хранилище сайта очень маленькое, поэтому загруженные видео и
+   другие файлы уроков лежат отдельно, в базе IndexedDB браузера — там
+   места практически не ограничено, размер файла значения не имеет.
+   В уроке хранится короткая метка «idb:…», а файл подставляется в плеер
+   при открытии страницы. */
+var LF_PREFIX = 'idb:';
+var LocalFiles = (function () {
+  var DB_NAME = 'site-big-files';
+  var STORE = 'files';
+  var pending = null;
+
+  function open() {
+    if (pending) return pending;
+    if (!window.indexedDB) return null;
+    pending = new Promise(function (resolve, reject) {
+      var req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = function () {
+        var database = req.result;
+        if (!database.objectStoreNames.contains(STORE)) database.createObjectStore(STORE);
+      };
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { reject(req.error || new Error('indexeddb')); };
+    });
+    pending.catch(function () { pending = null; });
+    return pending;
+  }
+
+  function put(file, cb) {
+    var key = 'f_' + Date.now() + '_' + Math.floor(Math.random() * 1000000);
+    var p = open();
+    if (!p) { cb(''); return; }
+    p.then(function (database) {
+      return new Promise(function (resolve, reject) {
+        var tx = database.transaction(STORE, 'readwrite');
+        tx.objectStore(STORE).put(file, key);
+        tx.oncomplete = function () { resolve(); };
+        tx.onerror = function () { reject(tx.error || new Error('indexeddb')); };
+        tx.onabort = function () { reject(tx.error || new Error('indexeddb')); };
+      });
+    }).then(function () { cb(key); }, function () { cb(''); });
+  }
+
+  function get(id, cb) {
+    var p = open();
+    if (!p) { cb(null); return; }
+    p.then(function (database) {
+      return new Promise(function (resolve, reject) {
+        var tx = database.transaction(STORE, 'readonly');
+        var req = tx.objectStore(STORE).get(id);
+        req.onsuccess = function () { resolve(req.result || null); };
+        req.onerror = function () { reject(req.error || new Error('indexeddb')); };
+      });
+    }).then(function (rec) { cb(rec || null); }, function () { cb(null); });
+  }
+
+  function remove(id) {
+    var p = open();
+    if (!p) return;
+    p.then(function (database) {
+      return new Promise(function (resolve) {
+        var tx = database.transaction(STORE, 'readwrite');
+        tx.objectStore(STORE).delete(id);
+        tx.oncomplete = function () { resolve(); };
+        tx.onerror = function () { resolve(); };
+        tx.onabort = function () { resolve(); };
+      });
+    }).then(function () {}, function () {});
+  }
+
+  return { put: put, get: get, remove: remove };
+})();
+
+function isStoredId(v) {
+  return typeof v === 'string' && v.indexOf(LF_PREFIX) === 0;
+}
+
+/* фото, загруженное файлом, хранится как data-адрес: подставляем напрямую,
+   обычные ссылки показываем как есть, без фото — заглушку */
+function courseImageSrc(c) {
+  var img = (c && c.image) || '';
+  if (img.indexOf('data:image') === 0) return esc(img);
+  return esc(img || FALLBACK_IMG);
+}
+
+/* видео из хранилища: достаём файл и подключаем к плееру по временному адресу */
+function mountLessonVideo(lesson) {
+  var v = lesson ? String(lesson.video || '') : '';
+  if (!isStoredId(v)) return;
+  var box = document.getElementById('lesson-video-slot');
+  if (!box) return;
+  LocalFiles.get(v.slice(LF_PREFIX.length), function (rec) {
+    if (!box.parentNode) return;
+    if (typeof Blob !== 'undefined' && rec instanceof Blob) {
+      var link = URL.createObjectURL(rec);
+      box.innerHTML = '<video class="lesson-video lesson-video-max" controls playsinline preload="metadata" src="' + esc(link) + '"></video>';
+    } else {
+      box.innerHTML = '<div class="video-note">⚠️ Файл видео не найден в хранилище браузера. Загрузите его заново: «Редактировать урок» → «Файл видео».</div>';
+    }
+  });
+}
+
+function deleteLessonFile(video) {
+  if (!isStoredId(video)) return;
+  LocalFiles.remove(video.slice(LF_PREFIX.length));
+}
+
+function deleteFilesForCourse(course) {
+  if (!course || !course.lessons) return;
+  for (var i = 0; i < course.lessons.length; i++) {
+    deleteLessonFile(course.lessons[i].video);
+    deleteLessonFilesForMaterials(course.lessons[i].materials);
+  }
+}
+
+/* ================== МАТЕРИАЛЫ УРОКА ==================
+   Файлы любых типов и ссылки. Сами файлы лежат в большом
+   хранилище браузера — в базе только имя, размер и ключ. */
+function materialsList(l) {
+  return (l && Array.isArray(l.materials)) ? l.materials : [];
+}
+function fmtSize(n) {
+  if (!n || n < 0) return '';
+  if (n < 1024 * 1024) return Math.max(1, Math.round(n / 1024)) + ' КБ';
+  return (n / (1024 * 1024)).toFixed(n < 10 * 1024 * 1024 ? 1 : 0).replace('.', ',') + ' МБ';
+}
+function fileIcon(m) {
+  if (!m || m.type === 'link') return '🔗';
+  var name = String(m.name || '').toLowerCase();
+  var mime = String(m.mime || '');
+  if (/\.(png|jpe?g|gif|webp|svg|bmp|heic)$/.test(name) || mime.indexOf('image/') === 0) return '🖼️';
+  if (/\.(mp4|mov|avi|mkv|webm)$/.test(name) || mime.indexOf('video/') === 0) return '🎬';
+  if (/\.(mp3|wav|ogg|m4a)$/.test(name) || mime.indexOf('audio/') === 0) return '🎧';
+  if (/\.(zip|rar|7z|tar|gz)$/.test(name)) return '🗜️';
+  if (/\.pdf$/.test(name)) return '📕';
+  if (/\.(pptx?|key|odp)$/.test(name)) return '📊';
+  if (/\.(docx?|rtf|odt|pages)$/.test(name)) return '📄';
+  if (/\.(xlsx?|csv|ods|numbers)$/.test(name)) return '📈';
+  if (/\.(py|js|ts|jsx|tsx|java|c|cpp|cs|go|rs|rb|php|html|css|json|xml|md|txt|ipynb)$/.test(name)) return '📜';
+  return '📎';
+}
+function downloadLessonFile(materialId, lessonIndex) {
+  var c = getCourse(currentCourseId);
+  if (!c) return;
+  var l = c.lessons[Math.min(Math.max(lessonIndex, 0), c.lessons.length - 1)];
+  if (!l) return;
+  var found = null;
+  for (var i = 0; i < l.materials.length; i++) {
+    if (l.materials[i] && l.materials[i].id === materialId) found = l.materials[i];
+  }
+  if (!found || found.type !== 'file' || !isStoredId(found.url)) { showToast('Файл не найден в хранилище'); return; }
+  showToast('Готовлю файл…');
+  LocalFiles.get(found.url.slice(LF_PREFIX.length), function (rec) {
+    if (!rec) { showToast('Файл не найден в хранилище'); return; }
+    var url = URL.createObjectURL(rec);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = found.name || 'file';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 800);
+  });
+}
+var leFilesDraft = null;
+function leDraft(l) {
+  if (!Array.isArray(leFilesDraft)) leFilesDraft = materialsList(l).slice();
+  return leFilesDraft;
+}
+function renderLeFiles() {
+  var box = document.getElementById('le-files-list');
+  if (!box) return;
+  if (!Array.isArray(leFilesDraft)) { box.innerHTML = ''; return; }
+  var html = '';
+  for (var i = 0; i < leFilesDraft.length; i++) {
+    var m = leFilesDraft[i];
+    if (!m) continue;
+    html += '<div class="file-row">' +
+      '<span aria-hidden="true">' + fileIcon(m) + '</span>' +
+      '<span><span class="file-name">' + esc(m.type === 'link' ? (m.name || m.url) : (m.name || 'файл')) + '</span>' +
+      '<span class="file-meta">' + (m.type === 'link' ? 'ссылка · ' + esc(m.url) : (fmtSize(m.size) || 'файл')) + '</span></span>' +
+      '<button class="file-del" type="button" onclick="removeLeFile(' + i + ')">Удалить</button>' +
+    '</div>';
+  }
+  box.innerHTML = html || '<p class="panel-sub" style="margin:6px 0 0">Пока ничего не добавлено — загрузите файл или вставьте ссылку.</p>';
+}
+function addLeFiles(input) {
+  var c = getCourse(currentCourseId);
+  var lesson = c ? c.lessons[currentLessonIndex] : null;
+  if (!lesson) { input.value = ''; return; }
+  var files = Array.prototype.slice.call(input.files || []);
+  if (!files.length) return;
+  var left = files.length;
+  var failed = 0;
+  showToast('Сохраняю файлы (размер не ограничен)…');
+  for (var i = 0; i < files.length; i++) {
+    (function (file) {
+      LocalFiles.put(file, function (id) {
+        left--;
+        if (id) {
+          leDraft(lesson).push({
+            id: 'm' + Date.now() + '_' + Math.floor(Math.random() * 1000000),
+            type: 'file', name: file.name, size: file.size, url: LF_PREFIX + id
+          });
+        } else {
+          failed++;
+        }
+        if (!left) {
+          input.value = '';
+          renderLeFiles();
+          showToast(failed ? ('Готово, но ' + failed + ' файл(ов) браузер не принял') : 'Готово — нажмите «Сохранить урок»');
+        }
+      });
+    })(files[i]);
+  }
+}
+function addLeLink() {
+  var urlEl = document.getElementById('le-link');
+  if (!urlEl) return;
+  var raw = urlEl.value.trim();
+  if (!raw) { showToast('Вставьте ссылку в поле — например https://…'); return; }
+  if (!/^[a-z][a-z0-9+.\-]*:/i.test(raw)) raw = 'https://' + raw;
+  var c = getCourse(currentCourseId);
+  var lesson = c ? c.lessons[currentLessonIndex] : null;
+  if (!lesson) return;
+  leDraft(lesson).push({
+    id: 'm' + Date.now() + '_' + Math.floor(Math.random() * 1000000),
+    type: 'link', name: raw.replace(/^https?:\/\//i, '').replace(/\/$/, '').slice(0, 70), url: raw
+  });
+  urlEl.value = '';
+  renderLeFiles();
+}
+function removeLeFile(i) {
+  if (Array.isArray(leFilesDraft)) {
+    leFilesDraft.splice(i, 1);
+    renderLeFiles();
+  }
+}
+function deleteLessonFilesForMaterials(materials) {
+  if (!Array.isArray(materials)) return;
+  for (var i = 0; i < materials.length; i++) {
+    if (materials[i] && materials[i].type === 'file') deleteLessonFile(materials[i].url);
+  }
+}
+
+function readAsDataURL(file, cb) {
+  var reader = new FileReader();
+  reader.onload = function () { cb(typeof reader.result === 'string' ? reader.result : ''); };
+  reader.onerror = function () { cb(''); };
+  reader.readAsDataURL(file);
+}
+
+/* фото курса: большие снимки с телефона уменьшаем до 1280px,
+   чтобы картинка занимала немного места и точно сохранялась */
+function shrinkImage(file, cb) {
+  var url = URL.createObjectURL(file);
+  var img = new Image();
+  img.onload = function () {
+    var w = img.naturalWidth || img.width;
+    var h = img.naturalHeight || img.height;
+    if (!w || !h) { URL.revokeObjectURL(url); readAsDataURL(file, cb); return; }
+    var max = 1280;
+    var scale = Math.min(1, max / Math.max(w, h));
+    var canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(w * scale));
+    canvas.height = Math.max(1, Math.round(h * scale));
+    var ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    var out;
+    try { out = canvas.toDataURL('image/jpeg', 0.85); } catch (e) { out = ''; }
+    URL.revokeObjectURL(url);
+    cb(out || '');
+  };
+  img.onerror = function () { URL.revokeObjectURL(url); readAsDataURL(file, cb); };
+  img.src = url;
+}
+
+/* урок задаётся строкой (заголовок) или объектом — приводим к одному виду,
+   чтобы старые сохранённые курсы продолжали показывать названия */
+function normalizeLessons(arr) {
+  var out = [];
+  for (var i = 0; i < arr.length; i++) {
+    var o = typeof arr[i] === 'string' ? { t: arr[i] } : (arr[i] || {});
+    out.push({
+      title: o.title || o.t || ('Урок ' + (i + 1)),
+      duration: o.duration || o.dur || '45 мин',
+      video: o.video || '',
+      theory: o.theory || '',
+      tasks: o.tasks || '',
+      quiz: o.quiz || null,
+      materials: Array.isArray(o.materials) ? o.materials : []
+    });
+  }
+  return out;
+}
+
+/* ================== ТЕСТ УРОКА ==================
+   Хранится в уроке: время в минутах и список вопросов.
+   У каждого вопроса первый ответ в списке — правильный,
+   ученикам варианты показываются в перемешанном порядке. */
+function quizQuestions(l) {
+  var q = l && l.quiz;
+  return (q && Array.isArray(q.questions)) ? q.questions : [];
+}
+function quizHasQuestions(l) {
+  return quizQuestions(l).length > 0;
+}
+function quizTimeSec(l) {
+  var m = l && l.quiz && Number(l.quiz.timeMin);
+  if (!m || m < 1) m = 10;
+  return Math.round(m * 60);
+}
+function fmtTime(sec) {
+  sec = Math.max(0, Math.round(sec));
+  var m = Math.floor(sec / 60);
+  var s = sec % 60;
+  return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+}
+function findQuizQuestion(l, qid) {
+  var list = quizQuestions(l);
+  for (var i = 0; i < list.length; i++) if (list[i].id === qid) return list[i];
+  return null;
+}
+function shuffleCopy(arr) {
+  var out = arr.slice();
+  for (var i = out.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = out[i]; out[i] = out[j]; out[j] = t;
+  }
+  return out;
+}
+
+function loadDB() {
+  try {
+    var raw = store.getItem(DB_KEY);
+    if (raw) {
+      var parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object' && Array.isArray(parsed.courses)) {
+        for (var i = 0; i < parsed.courses.length; i++) {
+          parsed.courses[i].lessons = normalizeLessons(parsed.courses[i].lessons || []);
+          /* курсы, сохранённые до появления наставников, получаем стандартный состав */
+          if (!Array.isArray(parsed.courses[i].mentors) && SEED_MENTORS[parsed.courses[i].title]) {
+            parsed.courses[i].mentors = SEED_MENTORS[parsed.courses[i].title];
+          }
+        }
+        /* базы, сохранённые до появления прогресса уроков */
+        if (!parsed.progress || typeof parsed.progress !== 'object') parsed.progress = {};
+        return parsed;
+      }
+    }
+  } catch (e) { /* повреждённые данные — пересоздадим */ }
+  var db = seedDB();
+  saveDB(db);
+  return db;
+}
+function saveDB(db) {
+  try {
+    store.setItem(DB_KEY, JSON.stringify(db));
+  } catch (e) {
+    showToast('Не хватило места в хранилище браузера. Используйте ссылку на видео вместо загрузки файла.');
+  }
+}
+
+/* наставники курсов: показываются на странице курса под уроками,
+   администратор меняет их в форме курса */
+var SEED_MENTORS = {
+  'Основы программирования на Python': [
+    { name: 'Анна Соколова', role: 'Ведущий преподаватель', about: '8 лет в разработке на Python, ментор более 200 учеников.' },
+    { name: 'Дмитрий Волков', role: 'Наставник практики', about: 'Бэкенд-разработчик, проверяет задания и помогает с итоговым проектом.' }
+  ],
+  'Веб-разработка: HTML, CSS, JavaScript': [
+    { name: 'Мария Лебедева', role: 'Ведущий преподаватель', about: 'Фронтенд-разработчик, 6 лет делает сайты и интерфейсы.' },
+    { name: 'Игорь Крылов', role: 'Наставник практики', about: 'Помогает с вёрсткой, JavaScript и сборкой портфолио.' }
+  ],
+  'Математика: подготовка к ОГЭ': [
+    { name: 'Елена Морозова', role: 'Ведущий преподаватель', about: 'Учитель математики, эксперт ОГЭ, стаж 12 лет.' },
+    { name: 'Павел Орлов', role: 'Наставник практики', about: 'Разбирает сложные задачи и проверяет тренировочные варианты.' }
+  ],
+  'Английский язык: разговорный клуб': [
+    { name: 'Екатерина Смирнова', role: 'Ведущий преподаватель', about: 'Сертификат CELTA, ведёт разговорные занятия.' },
+    { name: 'Джеймс Уилсон', role: 'Носитель языка', about: 'Приехал из Лондона, ведёт разговорный клуб и исправляет произношение.' }
+  ],
+  'Графический дизайн для начинающих': [
+    { name: 'Ольга Рябова', role: 'Ведущий преподаватель', about: 'Арт-директор, 9 лет в дизайне интерфейсов и брендинге.' },
+    { name: 'Артём Гусев', role: 'Наставник практики', about: 'Продуктовый дизайнер, помогает собрать портфолио в Figma.' }
+  ]
+};
+
+function seedDB() {
+  var db = {
+    users: [
+      { id: uid('u'), name: 'Администратор', email: 'admin@gmail.com', pass: '123123123', role: 'admin' }
+    ],
+    courses: [
+      {
+        id: uid('c'), title: 'Основы программирования на Python',
+        desc: 'Курс для начинающих: от установки Python до собственной консольной игры. Разбираем переменные, циклы, функции и работу с файлами на живых примерах.',
+        price: 4900, lessonsCount: 6,
+        image: svgImage('🐍', '#4f46e5', '#7c3aed'),
+        lessons: normalizeLessons([
+          {
+            t: 'Знакомство с Python и установка инструментов',
+            theory: 'Python — один из самых популярных языков программирования: на нём пишут сайты, игры и анализируют данные.\n\nНа первом занятии мы установим Python и редактор кода, запустим первую программу и разберёмся, как компьютер выполняет команды.',
+            tasks: '1. Установите Python с официального сайта python.org.\n2. Установите редактор кода (VS Code или PyCharm).\n3. Напишите программу, которая выводит «Привет, мир!».\n4. Дополнительно: выведите на экран своё имя и любимое число.',
+            materials: [
+              { id: 'm-py-site', type: 'link', name: 'Скачать Python с официального сайта', url: 'https://www.python.org/downloads/' },
+              { id: 'm-py-vscode', type: 'link', name: 'Редактор кода VS Code', url: 'https://code.visualstudio.com/download' }
+            ],
+            quiz: {
+              timeMin: 10,
+              questions: [
+                { id: uid('q'), text: 'Что делает команда print()?', options: ['Выводит текст на экран', 'Удаляет файл с диска', 'Перезапускает компьютер'] },
+                { id: uid('q'), text: 'Какое расширение у файлов с программами на Python?', options: ['.py', '.doc', '.psd'] },
+                { id: uid('q'), text: 'Зачем нужен редактор кода?', options: ['Чтобы удобно писать и запускать программы', 'Чтобы слушать музыку', 'Чтобы рисовать картинки'] }
+              ]
+            }
+          },
+          'Переменные, типы данных, ввод и вывод',
+          'Условия и циклы',
+          'Функции и модули',
+          'Списки, словари и работа с файлами',
+          'Итоговый проект: консольная игра'
+        ])
+      },
+      {
+        id: uid('c'), title: 'Веб-разработка: HTML, CSS, JavaScript',
+        desc: 'Создаём настоящий сайт с нуля: вёрстка, стили, адаптивность и программирование на JavaScript. К концу курса у вас будет опубликованная страница-портфолио.',
+        price: 6200, lessonsCount: 8,
+        image: svgImage('🌐', '#0ea5e9', '#6366f1'),
+        lessons: normalizeLessons([
+          'Как устроен интернет и браузер',
+          'HTML: разметка страницы',
+          'CSS: стили и вёрстка',
+          'Flexbox и адаптивная вёрстка',
+          'JavaScript: основы языка',
+          'DOM и события',
+          'Формы и валидация',
+          'Публикация сайта в интернете'
+        ])
+      },
+      {
+        id: uid('c'), title: 'Математика: подготовка к ОГЭ',
+        desc: 'Систематический разбор всех тем ОГЭ: от процентов и уравнений до геометрии и статистики. Внутри — тренировочные варианты, формулы и видеоуроки.',
+        price: 3500, lessonsCount: 12,
+        image: svgImage('📐', '#f59e0b', '#ef4444'),
+        lessons: normalizeLessons([
+          'Числа и вычисления',
+          'Проценты',
+          'Уравнения и неравенства',
+          'Функции и графики',
+          'Текстовые задачи',
+          'Последовательности и прогрессии',
+          'Геометрия: треугольники',
+          'Геометрия: окружности',
+          'Геометрия: площади и векторы',
+          'Статистика и вероятность',
+          'Разбор полного варианта №1',
+          'Итоговый тест и разбор ошибок'
+        ])
+      },
+      {
+        id: uid('c'), title: 'Английский язык: разговорный клуб',
+        desc: 'Практика разговорного английского с первого занятия: бытовые темы, путешествия, работа и учёба. Грамматика подаётся коротко и только по делу.',
+        price: 4200, lessonsCount: 10,
+        image: svgImage('🇬🇧', '#10b981', '#0ea5e9'),
+        lessons: normalizeLessons([
+          'Знакомство и small talk',
+          'Present Simple: рассказ о себе',
+          'Past Simple: истории и впечатления',
+          'Будущее время: планы и договорённости',
+          'Путешествия: аэропорт, отель, экскурсии',
+          'Работа и учёба',
+          'Выражаем мнение и ведём дискуссию',
+          'Телефонные разговоры и переписка',
+          'Свободная тема: мини-презентация',
+          'Итоговый разговорный урок'
+        ])
+      },
+      {
+        id: uid('c'), title: 'Графический дизайн для начинающих',
+        desc: 'Композиция, цвет, типографика и работа в Figma. Каждый урок — это практика: от первой обложки до целого макета лендинга и портфолио.',
+        price: 5400, lessonsCount: 7,
+        image: svgImage('🎨', '#ec4899', '#8b5cf6'),
+        lessons: normalizeLessons([
+          'Композиция и модульные сетки',
+          'Цвет и цветовые сочетания',
+          'Типографика и работа со шрифтами',
+          'Figma: первые макеты',
+          'Иконки и иллюстрации',
+          'Дизайн лендинга',
+          'Собираем портфолио'
+        ])
+      }
+    ],
+    enrolled: {},
+    progress: {}
+  };
+  for (var i = 0; i < db.courses.length; i++) {
+    db.courses[i].mentors = SEED_MENTORS[db.courses[i].title] || [];
+  }
+  return db;
+}
+
+/* ================== СОСТОЯНИЕ ================== */
+var db = loadDB();
+
+/* администратор не регистрируется, а только входит: аккаунт существует всегда */
+(function ensureAdmin() {
+  var changed = false;
+  var kept = [];
+  for (var i = 0; i < db.users.length; i++) {
+    if (db.users[i].email.toLowerCase() === 'admin@kursy.ru') { changed = true; continue; }
+    kept.push(db.users[i]);
+  }
+  db.users = kept;
+  if (!findUser('admin@gmail.com')) {
+    db.users.push({ id: uid('u'), name: 'Администратор', email: 'admin@gmail.com', pass: '123123123', role: 'admin' });
+    changed = true;
+  }
+  if (changed) saveDB(db);
+})();
+
+var session = null;
+var currentCourseId = null;
+var currentLessonIndex = 0;
+var courseBackTo = 'courses';
+
+try {
+  var rawSession = store.getItem(SESSION_KEY);
+  if (rawSession) {
+    var s = JSON.parse(rawSession);
+    var u = findUser(s.email);
+    if (u) session = u;
+  }
+} catch (e) { session = null; }
+
+function findUser(email) {
+  email = String(email || '').trim().toLowerCase();
+  for (var i = 0; i < db.users.length; i++) {
+    if (db.users[i].email.toLowerCase() === email) return db.users[i];
+  }
+  return null;
+}
+function isAdmin() { return !!session && session.role === 'admin'; }
+function enrolledList() {
+  return (session && db.enrolled[session.email]) ? db.enrolled[session.email] : [];
+}
+
+/* ---- последовательное открытие уроков ----
+   db.progress хранит для каждого ученика, сколько уроков курса открыто:
+   урок с номером N доступен, если N меньше этого числа (нумерация с нуля). */
+function lessonProgress(course) {
+  if (!session) return 0;
+  var perUser = db.progress[session.email];
+  if (!perUser) return 0;
+  var n = perUser[course.id];
+  return (typeof n === 'number' && n > 0) ? n : 0;
+}
+function markLessonDone(course, index) {
+  if (!session || isAdmin()) return;
+  if (!db.progress[session.email]) db.progress[session.email] = {};
+  var cur = db.progress[session.email][course.id] || 0;
+  var opened = Math.max(cur, index + 1);
+  db.progress[session.email][course.id] = Math.min(opened, course.lessons.length);
+  saveDB(db);
+}
+function lessonUnlocked(course, index) {
+  return index <= lessonProgress(course);
+}
+function lessonCompleted(course, index) {
+  return index < lessonProgress(course);
+}
+function nextLessonIndex(course, index) {
+  return index + 1 < course.lessons.length ? index + 1 : -1;
+}
+function completeLessonAndNext(courseId, index) {
+  var c = getCourse(courseId);
+  if (!c) return;
+  var next = nextLessonIndex(c, index);
+  markLessonDone(c, index);
+  if (next > -1) {
+    showToast('Урок ' + (index + 1) + ' засчитан — открыт урок ' + (next + 1));
+    openLesson(courseId, next);
+  } else {
+    showToast('Урок ' + (index + 1) + ' засчитан — курс пройден целиком! 🎉');
+    renderLessonPage();
+  }
+}
+
+/* ================== ВСПОМОГАТЕЛЬНЫЕ ЭЛЕМЕНТЫ ================== */
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(function () { t.classList.remove('show'); }, 2600);
+}
+
+function courseCard(course, opts) {
+  opts = opts || {};
+  var enrolled = opts.enrolled;
+  return '' +
+    '<article class="course-card" role="button" tabindex="0" ' +
+      'onclick="openCourse(\'' + course.id + '\')" ' +
+      'onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openCourse(\'' + course.id + '\')}" ' +
+      'aria-label="Открыть курс ' + esc(course.title) + '">' +
+      '<img class="course-thumb" src="' + courseImageSrc(course) + '" alt="Изображение курса ' + esc(course.title) + '">' +
+      '<div class="course-body">' +
+        '<div class="course-title">' + esc(course.title) + '</div>' +
+        '<p class="course-desc">' + esc(course.desc) + '</p>' +
+        '<div class="course-meta">' +
+          '<span class="chip price">' + money(course.price) + '</span>' +
+          '<span class="chip">' + course.lessons.length + ' ' + plural(course.lessons.length, 'урок', 'урока', 'уроков') + '</span>' +
+          (enrolled ? '<span class="chip ok">✓ Вы записаны</span>' : '') +
+        '</div>' +
+      '</div>' +
+    '</article>';
+}
+
+/* ================== ЭКРАНАЯ НАВИГАЦИЯ ================== */
+function setScreen(id) {
+  var screens = ['screen-courses', 'screen-my', 'screen-edit', 'screen-admins', 'screen-course', 'screen-lesson', 'screen-quiz', 'screen-payment'];
+  if (id !== 'screen-quiz') stopQuizTimer();
+  for (var i = 0; i < screens.length; i++) {
+    document.getElementById(screens[i]).classList.toggle('active', screens[i] === id);
+  }
+  document.getElementById('nav-courses').classList.toggle('active', id === 'screen-courses');
+  document.getElementById('nav-my').classList.toggle('active', id === 'screen-my');
+  document.getElementById('nav-edit').classList.toggle('active', id === 'screen-edit');
+  document.getElementById('nav-admins').classList.toggle('active', id === 'screen-admins');
+  window.scrollTo(0, 0);
+}
+
+function enterApp() {
+  document.getElementById('auth-screen').classList.remove('active');
+  document.getElementById('app-shell').style.display = '';
+  document.body.classList.toggle('is-admin', isAdmin());
+  document.getElementById('u-name').textContent = session.name;
+  document.getElementById('u-role').textContent = isAdmin() ? 'Администратор' : 'Ученик';
+  document.getElementById('u-avatar').textContent = isAdmin() ? '🛠️' : '🎓';
+  showCourses();
+}
+
+function showCourses() { renderCoursesGrid(); setScreen('screen-courses'); }
+function showMyCourses() { renderMyCourses(); setScreen('screen-my'); }
+function showEditScreen() {
+  if (!isAdmin()) { showToast('Раздел доступен только администратору'); return; }
+  renderAdminList();
+  setScreen('screen-edit');
+}
+function openCourse(id, backTo) {
+  currentCourseId = id;
+  if (backTo) courseBackTo = backTo;
+  renderCoursePage();
+  setScreen('screen-course');
+}
+function openLesson(courseId, index) {
+  var c = getCourse(courseId);
+  if (!c) return;
+  if (!isAdmin() && enrolledList().indexOf(c.id) > -1 && !lessonUnlocked(c, index)) {
+    showToast('Урок пока закрыт — завершите предыдущий');
+    return;
+  }
+  currentCourseId = courseId;
+  currentLessonIndex = index;
+  renderLessonPage();
+  setScreen('screen-lesson');
+}
+function backFromLesson() {
+  openCourse(currentCourseId);
+}
+function backFromCourse() {
+  if (courseBackTo === 'my') showMyCourses();
+  else if (courseBackTo === 'edit') showEditScreen();
+  else showCourses();
+}
+
+/* ================== АВТОРИЗАЦИЯ ================== */
+function authTab(which) {
+  document.getElementById('tab-reg').classList.toggle('active', which === 'reg');
+  document.getElementById('tab-login').classList.toggle('active', which === 'login');
+  document.getElementById('form-register').style.display = which === 'reg' ? '' : 'none';
+  document.getElementById('form-login').style.display = which === 'login' ? '' : 'none';
+  document.getElementById('reg-error').textContent = '';
+  document.getElementById('log-error').textContent = '';
+}
+
+function doRegister(ev) {
+  ev.preventDefault();
+  var nameEl = document.getElementById('reg-name');
+  var emailEl = document.getElementById('reg-email');
+  var passEl = document.getElementById('reg-pass');
+  var errEl = document.getElementById('reg-error');
+  var name = nameEl.value.trim();
+  var email = emailEl.value.trim().toLowerCase();
+  var pass = passEl.value;
+
+  if (name.length < 2) { errEl.textContent = 'Введите имя и фамилию.'; nameEl.focus(); return false; }
+  if (!/^\S+@\S+\.\S+$/.test(email)) { errEl.textContent = 'Введите корректную электронную почту.'; emailEl.focus(); return false; }
+  if (pass.length < 4) { errEl.textContent = 'Пароль должен содержать минимум 4 символа.'; passEl.focus(); return false; }
+  if (findUser(email)) { errEl.textContent = 'Пользователь с такой почтой уже зарегистрирован. Войдите на вкладке «Вход».'; return false; }
+
+  var user = { id: uid('u'), name: name, email: email, pass: pass, role: 'student' };
+  db.users.push(user);
+  db.enrolled[email] = [];
+  saveDB(db);
+  session = user;
+  store.setItem(SESSION_KEY, JSON.stringify({ email: email }));
+  nameEl.value = ''; emailEl.value = ''; passEl.value = ''; errEl.textContent = '';
+  showToast('Добро пожаловать! Аккаунт ученика создан');
+  enterApp();
+  return false;
+}
+
+function doLogin(ev) {
+  ev.preventDefault();
+  var emailEl = document.getElementById('log-email');
+  var passEl = document.getElementById('log-pass');
+  var errEl = document.getElementById('log-error');
+  var user = findUser(emailEl.value);
+  if (!user || user.pass !== passEl.value) {
+    errEl.textContent = 'Неверная почта или пароль.';
+    return false;
+  }
+  session = user;
+  store.setItem(SESSION_KEY, JSON.stringify({ email: user.email }));
+  emailEl.value = ''; passEl.value = ''; errEl.textContent = '';
+  showToast('Вы вошли как ' + (isAdmin() ? 'администратор' : 'ученик'));
+  enterApp();
+  return false;
+}
+
+/* ================== МОДАЛЬНОЕ ПОДТВЕРЖДЕНИЕ (вместо окна браузера) ================== */
+var modalResolver = null;
+
+function askConfirm(opts) {
+  return new Promise(function (resolve) {
+    modalResolver = resolve;
+    document.getElementById('modal-ico').textContent = opts.icon || '⚠️';
+    document.getElementById('modal-ico').classList.toggle('danger', !!opts.danger);
+    document.getElementById('modal-title').textContent = opts.title || '';
+    document.getElementById('modal-text').textContent = opts.text || '';
+    var okBtn = document.getElementById('modal-ok');
+    okBtn.textContent = opts.okText || 'Подтвердить';
+    okBtn.classList.toggle('btn-primary', !opts.danger);
+    okBtn.classList.toggle('btn-danger', !!opts.danger);
+    document.getElementById('modal-cancel').textContent = opts.cancelText || 'Отмена';
+    document.getElementById('modal-backdrop').classList.add('open');
+    document.getElementById('modal-cancel').focus();
+  });
+}
+
+function closeModal(result) {
+  var backdrop = document.getElementById('modal-backdrop');
+  if (!backdrop.classList.contains('open')) return;
+  backdrop.classList.remove('open');
+  if (modalResolver) { modalResolver(result); modalResolver = null; }
+}
+
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') closeModal(false);
+});
+
+function logout() {
+  askConfirm({
+    icon: '🚪',
+    title: 'Выход из аккаунта',
+    text: 'Вы точно хотите выйти из аккаунта?',
+    okText: 'Выйти',
+    cancelText: 'Остаться'
+  }).then(function (ok) {
+    if (!ok) return;
+    stopQuizTimer();
+    quizState = null;
+    session = null;
+    store.removeItem(SESSION_KEY);
+    document.getElementById('app-shell').style.display = 'none';
+    document.getElementById('auth-screen').classList.add('active');
+    document.body.classList.remove('is-admin');
+    authTab('reg');
+    window.scrollTo(0, 0);
+  });
+}
+
+/* ================== 2.1 КАТАЛОГ «КУРСЫ» + ИНТЕГРИРОВАННЫЙ ПОИСК ================== */
+function renderCoursesGrid() {
+  var box = document.getElementById('courses-results');
+  var q = (document.getElementById('global-search').value || '').trim().toLowerCase();
+  var html = '';
+
+  var courses = db.courses.filter(function (c) {
+    return !q || c.title.toLowerCase().indexOf(q) > -1 || c.desc.toLowerCase().indexOf(q) > -1;
+  });
+
+  html += '<div class="results-label" style="margin-top:0">Курсы' + (q ? ' — найдено: ' + courses.length : '') + '</div>';
+  if (courses.length) {
+    html += '<div class="grid-courses">';
+    for (var i = 0; i < courses.length; i++) {
+      html += courseCard(courses[i], { enrolled: enrolledList().indexOf(courses[i].id) > -1 });
+    }
+    html += '</div>';
+  } else {
+    html += '<div class="empty"><div class="empty-emoji">🔎</div>Курсы по запросу «' + esc(q) + '» не найдены.<br>Попробуйте другое слово — например, «python» или «математика».</div>';
+  }
+
+  box.innerHTML = html;
+}
+
+function globalSearch() { renderCoursesGrid(); }
+
+/* ================== 2.2 «МОИ КУРСЫ» ================== */
+function renderMyCourses() {
+  var box = document.getElementById('my-results');
+  var ids = enrolledList();
+  if (!session) { box.innerHTML = ''; return; }
+  if (!ids.length) {
+    box.innerHTML =
+      '<div class="empty"><div class="empty-emoji">🎯</div>Вы пока не записаны ни на один курс.<br>' +
+      'Откройте вкладку «Курсы» и выберите подходящий.</div>';
+    return;
+  }
+  var html = '<div class="grid-courses">';
+  for (var i = 0; i < ids.length; i++) {
+    var c = getCourse(ids[i]);
+    if (c) html += courseCard(c, { enrolled: true });
+  }
+  html += '</div>';
+  box.innerHTML = html;
+}
+
+/* ================== ОПЛАТА И ЗАПИСЬ НА КУРС ==================
+   Запись на курс проходит через страницу оплаты.
+   После оплаты запись подтверждена, отменить её нельзя. */
+function getCourse(id) {
+  for (var i = 0; i < db.courses.length; i++) if (db.courses[i].id === id) return db.courses[i];
+  return null;
+}
+
+function openPayment(id) {
+  if (!session) return;
+  if (isAdmin()) { showToast('Администратор не записывается на курсы — он управляет каталогом'); return; }
+  currentCourseId = id;
+  renderPaymentPage();
+  setScreen('screen-payment');
+}
+
+function backFromPayment() {
+  openCourse(currentCourseId);
+}
+
+function renderPaymentPage() {
+  var box = document.getElementById('payment-page');
+  var c = getCourse(currentCourseId);
+  if (!c) { box.innerHTML = '<div class="empty">Курс не найден.</div>'; return; }
+  if (enrolledList().indexOf(c.id) > -1) {
+    box.innerHTML =
+      '<div class="empty"><div class="empty-emoji">✅</div>Вы уже записаны на этот курс — оплата не требуется.<br>' +
+      '<button class="btn btn-primary" style="margin-top:14px" onclick="openCourse(\'' + c.id + '\')">Открыть курс</button></div>';
+    return;
+  }
+  var html = '' +
+    '<div class="panel pay-form">' +
+      '<h3 style="font-size:22px;font-weight:800">Оплата курса</h3>' +
+      '<p class="panel-sub">После оплаты курс появится во вкладке «Мои курсы», а уроки откроются.</p>' +
+      '<div class="pay-course">' +
+        '<img src="' + courseImageSrc(c) + '" alt="Изображение курса ' + esc(c.title) + '">' +
+        '<span><span class="t">' + esc(c.title) + '</span><br>' +
+        '<span class="s">' + c.lessons.length + ' ' + plural(c.lessons.length, 'урок', 'урока', 'уроков') + ' · доступ навсегда</span></span>' +
+        '<span class="chip price">' + money(c.price) + '</span>' +
+      '</div>' +
+      '<form onsubmit="return paySubmit(event)" novalidate>' +
+        '<div class="field">' +
+          '<label for="pay-name">Имя держателя карты</label>' +
+          '<input id="pay-name" type="text" autocomplete="cc-name" placeholder="IVAN IVANOV">' +
+        '</div>' +
+        '<div class="field">' +
+          '<label for="pay-card">Номер карты</label>' +
+          '<input id="pay-card" type="text" inputmode="numeric" autocomplete="cc-number" placeholder="0000 0000 0000 0000" oninput="formatCardNumber(this)">' +
+        '</div>' +
+        '<div style="display:flex;gap:12px">' +
+          '<div class="field" style="flex:1">' +
+            '<label for="pay-exp">Срок действия</label>' +
+            '<input id="pay-exp" type="text" inputmode="numeric" autocomplete="cc-exp" placeholder="ММ/ГГ" oninput="formatExpiry(this)">' +
+          '</div>' +
+          '<div class="field" style="flex:1">' +
+            '<label for="pay-cvc">CVC</label>' +
+            '<input id="pay-cvc" type="password" inputmode="numeric" autocomplete="cc-csc" placeholder="•••" oninput="digitsOnly(this,3)">' +
+          '</div>' +
+        '</div>' +
+        '<p class="form-error" id="pay-error"></p>' +
+        '<button class="btn btn-primary btn-block" type="submit">🔒 Оплатить ' + money(c.price) + '</button>' +
+        '<div class="demo-hint">Учебный проект: деньги не списываются, подойдут любые данные карты.</div>' +
+      '</form>' +
+    '</div>';
+  box.innerHTML = html;
+}
+
+function formatCardNumber(input) {
+  var d = input.value.replace(/\D/g, '').slice(0, 16);
+  input.value = d.replace(/(\d{4})(?=\d)/g, '$1 ');
+}
+
+function formatExpiry(input) {
+  var d = input.value.replace(/\D/g, '').slice(0, 4);
+  input.value = d.length > 2 ? d.slice(0, 2) + '/' + d.slice(2) : d;
+}
+
+function digitsOnly(input, max) {
+  input.value = input.value.replace(/\D/g, '').slice(0, max);
+}
+
+function paySubmit(ev) {
+  ev.preventDefault();
+  if (!session) return false;
+  var c = getCourse(currentCourseId);
+  if (!c) return false;
+  if (enrolledList().indexOf(c.id) > -1) { openCourse(c.id); return false; }
+  var holder = document.getElementById('pay-name').value.trim();
+  var card = document.getElementById('pay-card').value.replace(/\D/g, '');
+  var exp = document.getElementById('pay-exp').value.trim();
+  var cvc = document.getElementById('pay-cvc').value.replace(/\D/g, '');
+  var errEl = document.getElementById('pay-error');
+  if (holder.length < 2) { errEl.textContent = 'Введите имя держателя карты.'; return false; }
+  if (card.length !== 16) { errEl.textContent = 'Номер карты должен содержать 16 цифр.'; return false; }
+  if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(exp)) { errEl.textContent = 'Срок действия — в формате ММ/ГГ, например 08/27.'; return false; }
+  if (cvc.length !== 3) { errEl.textContent = 'CVC-код — 3 цифры с оборота карты.'; return false; }
+  errEl.textContent = '';
+  var list = db.enrolled[session.email] || (db.enrolled[session.email] = []);
+  list.push(c.id);
+  saveDB(db);
+  showToast('Оплата прошла — вы записаны на курс!');
+  openCourse(c.id);
+  return false;
+}
+
+/* ================== 3 СТРАНИЦА КУРСА ================== */
+function renderCoursePage() {
+  var box = document.getElementById('course-page');
+  var c = getCourse(currentCourseId);
+  if (!c) { box.innerHTML = '<div class="empty">Курс не найден.</div>'; return; }
+
+  var enrolled = enrolledList().indexOf(c.id) > -1;
+
+  /* кнопка «продолжить обучение»: ведёт на первый незавершённый урок */
+  var contBtn = '';
+  if (enrolled && !isAdmin()) {
+    var openedCount = lessonProgress(c);
+    if (openedCount < c.lessons.length) {
+      var contIdx = Math.min(openedCount, c.lessons.length - 1);
+      contBtn = '<button class="btn btn-primary" onclick="openLesson(\'' + c.id + '\',' + contIdx + ')">' +
+        (openedCount > 0 ? '▶ Продолжить обучение — урок ' + (contIdx + 1) : '▶ Начать урок 1') + '</button>';
+    }
+  }
+
+  var html = '' +
+    '<div class="course-hero">' +
+      '<img src="' + courseImageSrc(c) + '" alt="Изображение курса ' + esc(c.title) + '">' +
+      '<div class="course-hero-body">' +
+        '<div class="kicker">Курс</div>' +
+        '<h2>' + esc(c.title) + '</h2>' +
+        '<p class="desc">' + esc(c.desc) + '</p>' +
+        '<div class="course-hero-meta">' +
+          '<span class="chip price">Стоимость: ' + money(c.price) + '</span>' +
+          '<span class="chip">' + c.lessons.length + ' ' + plural(c.lessons.length, 'урок', 'урока', 'уроков') + '</span>' +
+          (enrolled ? '<span class="chip ok">✓ Вы записаны на курс</span>' : '') +
+        '</div>' +
+        '<div class="course-actions">' +
+          (isAdmin()
+            ? '<button class="btn btn-soft" onclick="editCourseInForm(\'' + c.id + '\')">✏️ Редактировать курс</button>'
+            : (enrolled
+                ? '<span class="enroll-note">Запись подтверждена оплатой — отмена записи недоступна.</span>' + contBtn
+                : '<button class="btn btn-primary" onclick="openPayment(\'' + c.id + '\')">Записаться на курс — ' + money(c.price) + '</button>')) +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+
+    '<div class="panel">' +
+      '<h3 style="margin-bottom:12px">Выбор урока</h3>' +
+      ((enrolled && !isAdmin())
+        ? '<p class="panel-sub" style="margin:-6px 0 12px">Уроки открываются по порядку: следующий — после завершения предыдущего.</p>'
+        : '') +
+      '<div class="lesson-list">';
+  var adminView = isAdmin();
+  for (var i = 0; i < c.lessons.length; i++) {
+    var l = c.lessons[i];
+    var unlocked = adminView || !enrolled || lessonUnlocked(c, i);
+    var lessonDone = !adminView && enrolled && lessonCompleted(c, i);
+    html += '' +
+      '<div class="lesson' + (unlocked ? '' : ' is-locked') + '">' +
+        '<button class="lesson-btn" type="button"' + (unlocked ? ' onclick="openLesson(\'' + c.id + '\',' + i + ')"' : ' aria-disabled="true"') + '>' +
+          '<span class="lesson-num">' + (i + 1) + '</span>' +
+          '<span class="l-title">' + esc(l.title) + '</span>' +
+          (quizHasQuestions(l) ? '<span class="chip quiz-chip">🧠 Тест</span>' : '') +
+          (lessonDone ? '<span class="chip ok">✓ Пройден</span>' : (!unlocked ? '<span class="l-lock">🔒 после урока ' + i + '</span>' : '')) +
+          '<span class="l-dur">' + esc(l.duration || '') + '</span>' +
+          (unlocked ? '<span class="l-arrow">▶</span>' : '') +
+        '</button>' +
+      '</div>';
+  }
+  html += '</div></div>';
+
+  var mentors = c.mentors || [];
+  if (mentors.length) {
+    html += '<div class="panel">' +
+        '<h3>Наставники курса</h3>' +
+        '<p class="panel-sub">Отвечают на вопросы и проверяют задания на протяжении всего курса.</p>' +
+        '<div class="mentor-list">';
+    for (var m = 0; m < mentors.length; m++) {
+      var mt = mentors[m];
+      html += '<div class="mentor-card">' +
+          '<span class="mentor-avatar" aria-hidden="true">' + esc(initials(mt.name)) + '</span>' +
+          '<span class="mentor-info">' +
+            '<span class="m-name">' + esc(mt.name) + '</span>' +
+            (mt.role ? '<span class="m-role">' + esc(mt.role) + '</span>' : '') +
+            (mt.about ? '<span class="m-about">' + esc(mt.about) + '</span>' : '') +
+          '</span>' +
+        '</div>';
+    }
+    html += '</div></div>';
+  }
+
+  box.innerHTML = html;
+}
+
+/* ================== СТРАНИЦА УРОКА ================== */
+function videoBlock(url) {
+  url = String(url || '').trim();
+  if (isStoredId(url)) {
+    return '<div id="lesson-video-slot" class="video-note">🎬 Файл видео загружен — открываем его из хранилища…</div>';
+  }
+  if (!url) {
+    return '<div class="video-placeholder"><span class="vp-ico">🎬</span>Видеоурок пока не добавлен.' +
+      (isAdmin() ? ' Нажмите «Редактировать урок» и вставьте ссылку или загрузите файл.' : '') + '</div>';
+  }
+  var low = url.toLowerCase();
+  if (url.indexOf('data:video') === 0 || /\.(mp4|webm|ogg|m4v|mov)(\?|#|$)/.test(low)) {
+    return '<video class="lesson-video lesson-video-max" controls playsinline preload="metadata" src="' + esc(url) + '"></video>';
+  }
+  var yt = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+  if (yt) {
+    return '<div class="video-embed"><iframe src="https://www.youtube.com/embed/' + esc(yt[1]) + '" title="Видеоурок" allowfullscreen></iframe></div>';
+  }
+  return '<a class="btn btn-soft" href="' + esc(url) + '" target="_blank" rel="noopener">🎬 Открыть видео по ссылке</a>';
+}
+
+function lessonParagraphs(text) {
+  return esc(text).replace(/\n/g, '<br>');
+}
+
+function renderLessonPage() {
+  var box = document.getElementById('lesson-page');
+  var c = getCourse(currentCourseId);
+  if (!c) { box.innerHTML = '<div class="empty">Курс не найден.</div>'; return; }
+  if (!c.lessons.length) { box.innerHTML = '<div class="empty">В курсе пока нет уроков.</div>'; return; }
+  var idx = Math.min(Math.max(currentLessonIndex, 0), c.lessons.length - 1);
+  var l = c.lessons[idx];
+  currentLessonIndex = idx;
+
+  var enrolled = enrolledList().indexOf(c.id) > -1;
+  var open = isAdmin() || enrolled;
+  var lessonDone = enrolled && lessonCompleted(c, idx);
+  var nextIdx = nextLessonIndex(c, idx);
+
+  /* материалы: файлы на скачивание и ссылки */
+  var materials = materialsList(l);
+  var materialsHtml = '';
+  if (!materials.length) {
+    materialsHtml = '<p class="panel-sub" style="margin-bottom:0">Материалов к этому уроку пока нет.</p>';
+  } else {
+    for (var mi = 0; mi < materials.length; mi++) {
+      var m = materials[mi];
+      if (!m) continue;
+      if (m.type === 'link') {
+        materialsHtml += '<div class="file-row">' +
+          '<span aria-hidden="true">🔗</span>' +
+          '<span><span class="file-name">' + esc(m.name || m.url) + '</span>' +
+          '<span class="file-meta">внешняя ссылка · ' + esc(m.url) + '</span></span>' +
+          '<a class="btn btn-ghost btn-sm" href="' + esc(m.url) + '" target="_blank" rel="noopener">Открыть</a>' +
+        '</div>';
+      } else {
+        materialsHtml += '<div class="file-row">' +
+          '<span aria-hidden="true">' + fileIcon(m) + '</span>' +
+          '<span><span class="file-name">' + esc(m.name || 'файл') + '</span>' +
+          '<span class="file-meta">' + (fmtSize(m.size) || 'файл') + '</span></span>' +
+          '<button class="btn btn-ghost btn-sm" type="button" onclick="downloadLessonFile(\'' + esc(m.id) + '\',' + idx + ')">⬇ Скачать</button>' +
+        '</div>';
+      }
+    }
+  }
+
+  /* панель прогресса: завершить урок и открыть следующий */
+  var actionsHtml = '';
+  if (enrolled && !isAdmin()) {
+    actionsHtml = '<div class="panel"><h3>Прогресс по курсу</h3>';
+    if (lessonDone) {
+      actionsHtml += '<p class="panel-sub">Урок пройден ✓</p>' +
+        (nextIdx > -1
+          ? '<button class="btn btn-primary" type="button" onclick="openLesson(\'' + c.id + '\',' + nextIdx + ')">▶ Открыть урок ' + (nextIdx + 1) + '</button>'
+          : '<span class="chip ok">🎓 Курс пройден целиком — поздравляем!</span>');
+    } else {
+      actionsHtml += '<p class="panel-sub">Пройдите материал урока и нажмите кнопку — откроется следующий урок.</p>' +
+        '<button class="btn btn-ok" type="button" onclick="completeLessonAndNext(\'' + c.id + '\',' + idx + ')">✓ Завершить урок' + (nextIdx > -1 ? ' и открыть следующий' : '') + '</button>';
+    }
+    actionsHtml += '</div>';
+  }
+
+  var html = '' +
+    '<div class="panel">' +
+      '<div style="font-size:12.5px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--brand);margin-bottom:6px">Урок ' + (idx + 1) + ' из ' + c.lessons.length + ' · ' + esc(c.title) + '</div>' +
+      '<h2 style="font-size:clamp(21px,2.6vw,28px);font-weight:800;letter-spacing:-.3px">' + esc(l.title) + '</h2>' +
+      (l.duration ? '<p class="panel-sub" style="margin-top:6px;margin-bottom:0">Длительность: ' + esc(l.duration) + '</p>' : '') +
+    '</div>';
+
+  if (!open) {
+    html += '<div class="locked-note">🔒 Урок доступен после записи на курс.</div>' +
+      (isAdmin() ? '' : '<div class="course-actions" style="margin-top:16px"><button class="btn btn-primary" onclick="openPayment(\'' + c.id + '\')">Записаться на курс — ' + money(c.price) + '</button></div>');
+    box.innerHTML = html;
+    return;
+  }
+
+  html += '<div class="panel">' +
+      '<h3>Видеоурок</h3>' +
+      '<p class="panel-sub">Видеозапись занятия — смотрите прямо на странице.</p>' +
+      videoBlock(l.video) +
+    '</div>' +
+
+    '<div class="panel">' +
+      '<h3>Материалы</h3>' +
+      '<p class="panel-sub">Презентации, документы и другие файлы урока — скачивайте и изучайте.</p>' +
+      materialsHtml +
+    '</div>' +
+
+    '<div class="panel">' +
+      '<h3>Текст урока</h3>' +
+      (l.theory
+        ? '<div class="lesson-text">' + lessonParagraphs(l.theory) + '</div>'
+        : '<p class="panel-sub" style="margin-bottom:0">Текст урока пока не добавлен.</p>') +
+    '</div>' +
+
+    '<div class="panel">' +
+      '<h3>Задания</h3>' +
+      (l.tasks
+        ? '<div class="lesson-text">' + lessonParagraphs(l.tasks) + '</div>'
+        : '<p class="panel-sub" style="margin-bottom:0">Задания этого урока пока не заданы.</p>') +
+    '</div>' +
+
+    '<div class="panel">' +
+      '<h3>Тест</h3>' +
+      (quizHasQuestions(l)
+        ? '<p class="panel-sub">Вопросов: ' + quizQuestions(l).length + ' · время на прохождение: ' + (l.quiz.timeMin || 10) + ' мин. Открывается на отдельной странице: вопросы и выбор ответа.</p>' +
+          '<button class="btn btn-primary" type="button" onclick="openQuiz(\'' + c.id + '\',' + idx + ')">🧠 Пройти тест</button>' +
+          (lessonDone ? '<span class="chip ok" style="margin-left:10px">✓ Урок пройден</span>' : '')
+        : '<p class="panel-sub" style="margin-bottom:0">Тест пока не добавлен.</p>') +
+    '</div>' +
+    actionsHtml;
+
+  if (isAdmin()) {
+    html += '<div class="panel">' +
+        '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">' +
+          '<button class="btn btn-primary" type="button" onclick="toggleLessonEdit(true)">✏️ Редактировать урок</button>' +
+          '<button class="btn btn-ghost" type="button" onclick="toggleQuizEdit(true)">🧠 Редактировать тест</button>' +
+          '<span style="color:var(--muted);font-size:13px">Видео, текст, задания, тест и материалы может изменить администратор.</span>' +
+        '</div>' +
+        '<div id="lesson-edit-form" style="display:none;margin-top:16px">' +
+          '<div class="field"><label for="le-title">Название урока</label>' +
+            '<input id="le-title" type="text" value="' + esc(l.title) + '"></div>' +
+          '<div class="field"><label for="le-video">Видео: ссылка или загруженный файл</label>' +
+            '<div class="img-controls">' +
+              '<input id="le-video" type="text" placeholder="https://… (.mp4 или YouTube)" value="' + esc(l.video || '') + '" style="flex:1;min-width:200px">' +
+              '<label class="file-label">🎬 Файл видео<input type="file" accept="video/*" onchange="onVideoFile(this)"></label>' +
+            '</div></div>' +
+          '<div class="field"><label for="le-theory">Текст урока</label>' +
+            '<textarea id="le-theory" style="min-height:120px" placeholder="Конспект урока: теория и примеры…">' + esc(l.theory || '') + '</textarea></div>' +
+          '<div class="field"><label for="le-tasks">Задания</label>' +
+            '<textarea id="le-tasks" style="min-height:100px" placeholder="Каждое задание — с новой строки…">' + esc(l.tasks || '') + '</textarea></div>' +
+          '<div class="field"><label>Материалы урока: файлы и ссылки</label>' +
+            '<div class="img-controls">' +
+              '<label class="file-label">📎 Прикрепить файлы (любые)<input type="file" multiple onchange="addLeFiles(this)"></label>' +
+              '<input id="le-link" type="text" placeholder="Ссылка на материал: https://…" style="flex:1;min-width:200px">' +
+              '<button class="btn btn-ghost btn-sm" type="button" onclick="addLeLink()">＋ Ссылка</button>' +
+            '</div>' +
+            '<div id="le-files-list" class="file-list"></div>' +
+          '</div>' +
+          '<p class="form-error" id="le-error"></p>' +
+          '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
+            '<button class="btn btn-primary" type="button" onclick="saveLessonEdit()">Сохранить урок</button>' +
+            '<button class="btn btn-ghost" type="button" onclick="toggleLessonEdit(false)">Отмена</button>' +
+          '</div>' +
+          '<div id="quiz-edit-form" style="display:none;margin-top:18px;border-top:1.5px dashed var(--border);padding-top:16px">' +
+            '<h3 style="margin-bottom:12px">Тест урока</h3>' +
+            '<div class="field"><label for="qe-time">Время на тест, минут</label>' +
+              '<input id="qe-time" type="number" min="1" max="120" step="1" oninput="updateQuizTimeLabel()">' +
+              '<span class="hint-line" id="qe-time-hint"></span></div>' +
+            '<div class="field"><label>Вопросы и ответы</label>' +
+              '<div id="quiz-rows"></div>' +
+              '<div style="margin-top:6px">' +
+                '<button class="btn btn-ghost btn-sm" type="button" onclick="addQuizQuestionRow()">＋ Добавить вопрос</button>' +
+              '</div>' +
+              '<span class="hint-line">Ответы перечисляются через запятую, первый ответ — правильный. На странице теста порядок ответов перемешивается.</span></div>' +
+            '<p class="form-error" id="qe-error"></p>' +
+            '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
+              '<button class="btn btn-primary" type="button" onclick="saveQuizEdit()">Сохранить тест</button>' +
+              '<button class="btn btn-ghost" type="button" onclick="toggleQuizEdit(false)">Скрыть</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  box.innerHTML = html;
+  mountLessonVideo(l);
+}
+
+/* ================== СТРАНИЦА ТЕСТА ================== */
+var quizState = null;
+
+function stopQuizTimer() {
+  if (quizState && quizState.timerId) {
+    clearInterval(quizState.timerId);
+    quizState.timerId = null;
+  }
+}
+
+function openQuiz(courseId, lessonIndex) {
+  if (!session) return;
+  var c = getCourse(courseId);
+  if (!c || !c.lessons[lessonIndex]) return;
+  if (!isAdmin() && enrolledList().indexOf(c.id) === -1) {
+    showToast('Тест доступен после записи на курс');
+    return;
+  }
+  currentCourseId = courseId;
+  currentLessonIndex = lessonIndex;
+  quizState = { courseId: courseId, lessonIndex: lessonIndex, endsAt: 0, timerId: null, questions: [], answers: {}, done: false };
+  renderQuizPage();
+  setScreen('screen-quiz');
+}
+
+function backFromQuiz() {
+  stopQuizTimer();
+  quizState = null;
+  renderLessonPage();
+  setScreen('screen-lesson');
+}
+
+function renderQuizPage() {
+  var box = document.getElementById('quiz-page');
+  if (!quizState) { box.innerHTML = '<div class="empty">Тест не выбран.</div>'; return; }
+  var c = getCourse(quizState.courseId);
+  var l = c && c.lessons[quizState.lessonIndex];
+  if (!c || !l || !quizHasQuestions(l)) {
+    box.innerHTML = '<div class="empty">К этому уроку тест пока не добавлен.</div>';
+    return;
+  }
+
+  quizState.questions = shuffleCopy(quizQuestions(l));
+  quizState.answers = {};
+  quizState.endsAt = Date.now() + quizTimeSec(l) * 1000;
+
+  var html = '' +
+    '<div class="panel">' +
+      '<div class="quiz-top">' +
+        '<div>' +
+          '<div style="font-size:12.5px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--brand);margin-bottom:6px">Тест урока · ' + esc(c.title) + '</div>' +
+          '<h2 style="font-size:clamp(21px,2.6vw,28px);font-weight:800;letter-spacing:-.3px">' + esc(l.title) + '</h2>' +
+          '<p class="panel-sub" style="margin-top:6px;margin-bottom:0">Выберите один ответ в каждом вопросе и нажмите «Завершить тест».</p>' +
+        '</div>' +
+        '<div class="quiz-timer" id="quiz-timer">⏱ …</div>' +
+      '</div>' +
+    '</div>';
+
+  for (var i = 0; i < quizState.questions.length; i++) {
+    var q = quizState.questions[i];
+    var opts = shuffleCopy((q.options || []).map(function (t, k) { return { t: t, k: k }; }));
+    html += '<div class="panel quiz-q">' +
+        '<div class="quiz-q-title"><span class="q-num">' + (i + 1) + '</span><span>' + esc(q.text || ('Вопрос ' + (i + 1))) + '</span></div>';
+    for (var v = 0; v < opts.length; v++) {
+      html += '<label class="quiz-opt" id="opt-' + q.id + '-' + opts[v].k + '">' +
+          '<input type="radio" name="qa-' + q.id + '" value="' + opts[v].k + '" onchange="selectQuizAnswer(\'' + q.id + '\',' + opts[v].k + ')">' +
+          '<span class="quiz-opt-dot" aria-hidden="true"></span>' +
+          '<span>' + esc(opts[v].t) + '</span>' +
+        '</label>';
+    }
+    html += '</div>';
+  }
+
+  html += '<div class="panel" style="text-align:center">' +
+      '<button class="btn btn-primary" type="button" onclick="submitQuiz()">Завершить тест</button>' +
+      '<p class="panel-sub" style="margin:10px 0 0">Когда время закончится, тест завершится автоматически.</p>' +
+    '</div>';
+
+  box.innerHTML = html;
+  updateQuizTimer();
+  stopQuizTimer();
+  quizState.timerId = setInterval(updateQuizTimer, 500);
+}
+
+function selectQuizAnswer(qid, variant) {
+  if (!quizState || quizState.done) return;
+  quizState.answers[qid] = variant;
+  var inputs = document.querySelectorAll('input[name="qa-' + qid + '"]');
+  for (var i = 0; i < inputs.length; i++) {
+    var lab = inputs[i].closest ? inputs[i].closest('.quiz-opt') : document.getElementById('opt-' + qid + '-' + inputs[i].value);
+    if (lab) lab.classList.toggle('checked', inputs[i].checked);
+  }
+}
+
+function updateQuizTimer() {
+  if (!quizState) return;
+  var el = document.getElementById('quiz-timer');
+  if (!el) return;
+  var left = Math.max(0, (quizState.endsAt - Date.now()) / 1000);
+  el.textContent = '⏱ ' + fmtTime(left);
+  el.classList.toggle('low', left <= 60);
+  if (left <= 0) submitQuiz(true);
+}
+
+function submitQuiz(timeUp) {
+  if (!quizState || quizState.done) return;
+  stopQuizTimer();
+  var c = getCourse(quizState.courseId);
+  var l = c && c.lessons[quizState.lessonIndex];
+  if (!c || !l) { quizState = null; return; }
+  quizState.done = true;
+  renderQuizResult(l, !!timeUp);
+}
+
+function renderQuizResult(l, timeUp) {
+  var box = document.getElementById('quiz-page');
+  var qs = quizState.questions;
+  var correct = 0;
+  var review = '';
+  for (var i = 0; i < qs.length; i++) {
+    var q = qs[i];
+    var given = quizState.answers[q.id];
+    var ok = given === 0;
+    if (ok) correct++;
+    var options = q.options || [];
+    var givenText = (given == null) ? 'нет ответа' : (options[given] || 'нет ответа');
+    review += '<div class="quiz-rev ' + (ok ? 'ok' : 'bad') + '">' +
+        '<div class="r-q">' + (ok ? '✅' : '❌') + ' ' + esc(q.text || '') + '</div>' +
+        '<div class="r-a">Ваш ответ: ' + esc(givenText) +
+          (ok ? '' : ' · правильный ответ: ' + esc(options[0] || '')) + '</div>' +
+      '</div>';
+  }
+  var total = qs.length;
+  var pct = total ? Math.round((correct / total) * 100) : 0;
+  var passed = pct >= 50;
+  var course = getCourse(quizState.courseId);
+  var nextIdx = (passed && course) ? nextLessonIndex(course, quizState.lessonIndex) : -1;
+  if (passed && course) markLessonDone(course, quizState.lessonIndex);
+  var verdict, vClass;
+  if (pct >= 80) { verdict = 'Отличный результат!'; vClass = 'ok'; }
+  else if (pct >= 50) { verdict = 'Неплохо, но есть ошибки.'; vClass = 'warn'; }
+  else { verdict = 'Стоит повторить материал урока.'; vClass = 'bad'; }
+
+  var html = '' +
+    '<div class="panel" style="text-align:center">' +
+      '<div class="quiz-score">' + correct + ' / ' + total + '</div>' +
+      '<div class="quiz-verdict ' + vClass + '">' + verdict + '</div>' +
+      '<p class="panel-sub" style="margin-top:8px;margin-bottom:0">Правильных ответов: ' + correct + ' из ' + total + ' (' + pct + '%)' +
+        (timeUp ? ' · время вышло, тест завершён автоматически' : '') + '</p>' +
+      (passed
+        ? '<div class="chip ok" style="margin-top:12px">✓ Урок засчитан' +
+            (nextIdx > -1 ? ' — открыт урок ' + (nextIdx + 1) : ' — курс пройден целиком!') + '</div>'
+        : '<div class="chip" style="margin-top:12px">Для зачёта нужно 50% правильных ответов</div>') +
+    '</div>' +
+    '<div class="panel">' +
+      '<h3>Разбор ответов</h3>' +
+      (review || '<p class="panel-sub" style="margin-bottom:0">В тесте пока нет вопросов.</p>') +
+    '</div>' +
+    '<div class="course-actions">' +
+      '<button class="btn btn-ghost" type="button" onclick="backFromQuiz()">← Вернуться к уроку</button>' +
+      (passed
+        ? (nextIdx > -1
+            ? '<button class="btn btn-primary" type="button" onclick="openLesson(\'' + quizState.courseId + '\',' + nextIdx + ')">▶ Продолжить обучение: урок ' + (nextIdx + 1) + '</button>'
+            : '')
+        : '<button class="btn btn-primary" type="button" onclick="openQuiz(\'' + quizState.courseId + '\',' + quizState.lessonIndex + ')">Пройти ещё раз</button>') +
+    '</div>';
+  box.innerHTML = html;
+  window.scrollTo(0, 0);
+}
+
+/* ---- редактор теста (администратор) ---- */
+function toggleQuizEdit(show) {
+  var form = document.getElementById('quiz-edit-form');
+  if (!form) return;
+  if (show) {
+    /* редактор теста лежит внутри панели редактирования урока — показываем и её */
+    var lessonForm = document.getElementById('lesson-edit-form');
+    if (lessonForm) lessonForm.style.display = '';
+    leFilesDraft = null;
+    renderLeFiles();
+    fillQuizEditForm();
+  }
+  form.style.display = show ? '' : 'none';
+  if (show) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function fillQuizEditForm() {
+  var c = getCourse(currentCourseId);
+  var l = c && c.lessons[currentLessonIndex];
+  if (!l) return;
+  var qs = quizQuestions(l);
+  document.getElementById('qe-time').value = (l.quiz && l.quiz.timeMin) || 10;
+  updateQuizTimeLabel();
+  var rows = document.getElementById('quiz-rows');
+  rows.innerHTML = '';
+  var errEl = document.getElementById('qe-error');
+  if (errEl) errEl.textContent = '';
+  if (!qs.length) {
+    rows.appendChild(makeQuizRow('', ''));
+  } else {
+    for (var i = 0; i < qs.length; i++) {
+      rows.appendChild(makeQuizRow(qs[i].text || '', (qs[i].options || []).join(', '), qs[i].id));
+    }
+  }
+  renumberQuizRows();
+}
+
+function makeQuizRow(text, opts, qid) {
+  var div = document.createElement('div');
+  div.className = 'quiz-row';
+  if (qid) div.setAttribute('data-qid', qid);
+  div.innerHTML =
+    '<div class="quiz-row-head"><span class="quiz-row-num"></span>' +
+      '<button class="quiz-row-del" type="button" onclick="removeQuizRow(this)">Удалить вопрос</button></div>' +
+    '<input class="q-text" type="text" placeholder="Текст вопроса…">' +
+    '<input class="q-opts" type="text" placeholder="Ответы через запятую: верный, неверный, неверный">';
+  div.querySelector('.q-text').value = text || '';
+  div.querySelector('.q-opts').value = opts || '';
+  return div;
+}
+
+function addQuizQuestionRow() {
+  var rows = document.getElementById('quiz-rows');
+  if (!rows) return;
+  rows.appendChild(makeQuizRow('', ''));
+  renumberQuizRows();
+  var inputs = rows.querySelectorAll('.q-text');
+  if (inputs.length) inputs[inputs.length - 1].focus();
+}
+
+function removeQuizRow(btn) {
+  var row = btn.closest('.quiz-row');
+  if (!row) return;
+  var rows = document.getElementById('quiz-rows');
+  if (row.parentNode) row.parentNode.removeChild(row);
+  if (rows && !rows.querySelector('.quiz-row')) rows.appendChild(makeQuizRow('', ''));
+  renumberQuizRows();
+}
+
+function renumberQuizRows() {
+  var rows = document.querySelectorAll('#quiz-rows .quiz-row');
+  for (var i = 0; i < rows.length; i++) {
+    var num = rows[i].querySelector('.quiz-row-num');
+    if (num) num.textContent = 'Вопрос ' + (i + 1);
+  }
+}
+
+function updateQuizTimeLabel() {
+  var hint = document.getElementById('qe-time-hint');
+  var input = document.getElementById('qe-time');
+  if (!hint || !input) return;
+  var m = parseInt(input.value, 10);
+  if (!m || m < 1) m = 1;
+  if (m > 120) m = 120;
+  hint.textContent = 'На тест отводится ' + m + ' ' + plural(m, 'минута', 'минуты', 'минут');
+}
+
+function saveQuizEdit() {
+  if (!isAdmin()) return;
+  var c = getCourse(currentCourseId);
+  var l = c && c.lessons[currentLessonIndex];
+  if (!l) return;
+  var errEl = document.getElementById('qe-error');
+  var m = parseInt(document.getElementById('qe-time').value, 10);
+  if (!m || m < 1 || m > 120) {
+    errEl.textContent = 'Время на тест — число от 1 до 120 минут.';
+    return;
+  }
+  var rows = document.querySelectorAll('#quiz-rows .quiz-row');
+  var questions = [];
+  for (var i = 0; i < rows.length; i++) {
+    var text = rows[i].querySelector('.q-text').value.replace(/\r\n/g, '\n').trim();
+    var raw = rows[i].querySelector('.q-opts').value;
+    var opts = raw.split(/[,;]/).map(function (s) { return s.trim(); }).filter(Boolean);
+    if (!text && !opts.length) continue;
+    if (!text) { errEl.textContent = 'У вопроса ' + (i + 1) + ' нет текста.'; return; }
+    if (opts.length < 2) { errEl.textContent = 'В вопросе ' + (i + 1) + ' укажите минимум два ответа через запятую.'; return; }
+    questions.push({ id: rows[i].getAttribute('data-qid') || uid('q'), text: text, options: opts });
+  }
+  errEl.textContent = '';
+  if (questions.length) {
+    l.quiz = { timeMin: m, questions: questions };
+  } else {
+    l.quiz = null;
+  }
+  saveDB(db);
+  renderLessonPage();
+  showToast(questions.length
+    ? 'Тест сохранён: ' + questions.length + ' ' + plural(questions.length, 'вопрос', 'вопроса', 'вопросов')
+    : 'Тест удалён');
+}
+
+function toggleLessonEdit(show) {
+  var form = document.getElementById('lesson-edit-form');
+  if (!form) return;
+  form.style.display = show ? '' : 'none';
+  if (show) {
+    leFilesDraft = null;
+    renderLeFiles();
+    form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+function saveLessonEdit() {
+  if (!isAdmin()) return;
+  var c = getCourse(currentCourseId);
+  if (!c) return;
+  var l = c.lessons[currentLessonIndex];
+  if (!l) return;
+  var title = document.getElementById('le-title').value.trim();
+  var errEl = document.getElementById('le-error');
+  if (title.length < 3) { errEl.textContent = 'Введите название урока (минимум 3 символа).'; return; }
+  errEl.textContent = '';
+  var prevVideo = l.video || '';
+  var videoVal = document.getElementById('le-video').value.trim();
+  l.title = title;
+  l.video = videoVal;
+  l.theory = document.getElementById('le-theory').value.replace(/\r\n/g, '\n').trim();
+  l.tasks = document.getElementById('le-tasks').value.replace(/\r\n/g, '\n').trim();
+  if (Array.isArray(leFilesDraft)) {
+    /* файлы, убранные из урока, удаляем из хранилища браузера */
+    var oldM = materialsList(l);
+    for (var omi = 0; omi < oldM.length; omi++) {
+      var oldMRow = oldM[omi];
+      if (!oldMRow || oldMRow.type !== 'file') continue;
+      var still = false;
+      for (var nmi = 0; nmi < leFilesDraft.length; nmi++) {
+        if (leFilesDraft[nmi] && leFilesDraft[nmi].id === oldMRow.id) still = true;
+      }
+      if (!still) deleteLessonFile(oldMRow.url);
+    }
+    l.materials = leFilesDraft;
+  }
+  leFilesDraft = null;
+  saveDB(db);
+  if (prevVideo !== videoVal) deleteLessonFile(prevVideo);
+  renderLessonPage();
+  showToast('Урок сохранён');
+}
+
+function onVideoFile(input) {
+  var file = input.files && input.files[0];
+  if (!file) return;
+  showToast('Сохраняю файл (размер не ограничен)…');
+  LocalFiles.put(file, function (id) {
+    if (!id) {
+      showToast('Браузер не принял файл в хранилище — вставьте ссылку на видео');
+      input.value = '';
+      return;
+    }
+    document.getElementById('le-video').value = LF_PREFIX + id;
+    showToast('Файл загружен — нажмите «Сохранить урок»');
+  });
+}
+
+/* ================== 2.3 РЕДАКТИРОВАНИЕ КУРСОВ (администратор) ================== */
+function renderAdminList() {
+  var box = document.getElementById('admin-list');
+  if (!db.courses.length) {
+    box.innerHTML = '<div class="empty">Каталог пуст. Добавьте первый курс через карточку выше.</div>';
+    return;
+  }
+  var html = '';
+  for (var i = 0; i < db.courses.length; i++) {
+    var c = db.courses[i];
+    html += '<div class="admin-course-row">' +
+      '<img src="' + courseImageSrc(c) + '" alt="">' +
+      '<span><span class="t">' + esc(c.title) + '</span><br>' +
+      '<span class="s">' + money(c.price) + ' · ' + c.lessons.length + ' ' + plural(c.lessons.length, 'урок', 'урока', 'уроков') + '</span></span>' +
+      '<span class="acts">' +
+        '<button class="btn btn-soft btn-sm" type="button" onclick="editCourseInForm(\'' + c.id + '\')">Изменить</button>' +
+        '<button class="btn btn-danger btn-sm" type="button" onclick="deleteCourse(\'' + c.id + '\')">Удалить</button>' +
+      '</span>' +
+    '</div>';
+  }
+  box.innerHTML = html;
+}
+
+function editCourseInForm(id) {
+  if (!isAdmin()) return;
+  var c = getCourse(id);
+  if (!c) return;
+  document.getElementById('f-id').value = c.id;
+  document.getElementById('f-title').value = c.title;
+  pendingUpload = null;
+  document.getElementById('f-image').value = c.image && c.image.indexOf('data:') === 0 ? '' : (c.image || '');
+  document.getElementById('f-desc').value = c.desc;
+  document.getElementById('f-price').value = c.price;
+  document.getElementById('f-lessons').value = c.lessons.length;
+  document.getElementById('f-mentors').value = formatMentors(c.mentors || []);
+  document.getElementById('f-submit').textContent = 'Сохранить изменения';
+  document.getElementById('f-error').textContent = '';
+  updateImgPreview(c.image || FALLBACK_IMG);
+  setScreen('screen-edit');
+  window.scrollTo(0, 0);
+  showToast('Курс загружен в карточку. Внесите изменения и сохраните.');
+}
+
+function updateImgPreview(src) {
+  var url = src != null ? src : document.getElementById('f-image').value.trim();
+  document.getElementById('f-img-preview').src = url || FALLBACK_IMG;
+}
+
+/* выбранное через «Файл» фото живёт здесь до нажатия «Сохранить курс»,
+   чтобы оно не терялось при сохранении */
+var pendingUpload = null;
+
+function onImageFile(input) {
+  var file = input.files && input.files[0];
+  if (!file) return;
+  showToast('Обрабатываю изображение…');
+  shrinkImage(file, function (dataUrl) {
+    if (!dataUrl) {
+      showToast('Не удалось прочитать изображение — попробуйте другое');
+      input.value = '';
+      return;
+    }
+    pendingUpload = dataUrl;
+    document.getElementById('f-image').value = '';
+    input.value = '';
+    updateImgPreview(dataUrl);
+    showToast('Изображение загружено — нажмите «Сохранить курс»');
+  });
+}
+
+function parseMentors(text) {
+  var out = [];
+  var lines = String(text || '').split('\n');
+  for (var i = 0; i < lines.length; i++) {
+    var parts = lines[i].split('|');
+    var name = (parts[0] || '').trim();
+    if (!name) continue;
+    out.push({ name: name, role: (parts[1] || '').trim(), about: (parts[2] || '').trim() });
+  }
+  return out;
+}
+
+function formatMentors(list) {
+  var lines = [];
+  for (var i = 0; i < list.length; i++) {
+    lines.push(list[i].name + ' | ' + (list[i].role || '') + ' | ' + (list[i].about || ''));
+  }
+  return lines.join('\n');
+}
+
+function courseFormSubmit(ev) {
+  ev.preventDefault();
+  if (!isAdmin()) { showToast('Только администратор может изменять курсы'); return false; }
+
+  var id = document.getElementById('f-id').value;
+  var title = document.getElementById('f-title').value.trim();
+  var desc = document.getElementById('f-desc').value.trim();
+  var price = Number(document.getElementById('f-price').value);
+  var lessonsCount = parseInt(document.getElementById('f-lessons').value, 10);
+  var mentorsRaw = document.getElementById('f-mentors').value;
+  var errEl = document.getElementById('f-error');
+
+  if (title.length < 3) { errEl.textContent = 'Введите название курса (минимум 3 символа).'; return false; }
+  if (!desc) { errEl.textContent = 'Добавьте описание курса.'; return false; }
+  if (isNaN(price) || price < 0) { errEl.textContent = 'Укажите стоимость курса.'; return false; }
+  if (isNaN(lessonsCount) || lessonsCount < 1 || lessonsCount > 24) { errEl.textContent = 'Количество уроков — число от 1 до 24.'; return false; }
+  errEl.textContent = '';
+
+  var imageUrl = pendingUpload || document.getElementById('f-image').value.trim();
+  pendingUpload = null;
+
+  if (id) {
+    var c = getCourse(id);
+    if (!c) return false;
+    /* без замены фото оставляем прежнюю картинку курса */
+    if (!imageUrl) imageUrl = c.image || FALLBACK_IMG;
+    c.title = title; c.desc = desc; c.price = price; c.image = imageUrl; c.lessonsCount = lessonsCount;
+    c.mentors = parseMentors(mentorsRaw);
+    while (c.lessons.length > lessonsCount) {
+      var removedLesson = c.lessons.pop();
+      if (removedLesson) {
+        deleteLessonFile(removedLesson.video);
+        deleteLessonFilesForMaterials(removedLesson.materials);
+      }
+    }
+    while (c.lessons.length < lessonsCount) {
+      c.lessons.push({ title: 'Урок ' + (c.lessons.length + 1), duration: '45 мин', video: '', theory: '', tasks: '' });
+    }
+    showToast('Изменения курса сохранены');
+  } else {
+    var lessons = [];
+    for (var i = 0; i < lessonsCount; i++) {
+      lessons.push({ title: 'Урок ' + (i + 1), duration: '45 мин', video: '', theory: '', tasks: '' });
+    }
+    if (!imageUrl) imageUrl = FALLBACK_IMG;
+    db.courses.push({
+      id: uid('c'), title: title, desc: desc, price: price,
+      image: imageUrl, lessonsCount: lessonsCount, lessons: lessons,
+      mentors: parseMentors(mentorsRaw)
+    });
+    showToast('Курс добавлен в каталог');
+  }
+
+  saveDB(db);
+  resetCourseForm();
+  renderAdminList();
+  return false;
+}
+
+function resetCourseForm() {
+  document.getElementById('f-id').value = '';
+  document.getElementById('f-title').value = '';
+  document.getElementById('f-image').value = '';
+  document.getElementById('f-desc').value = '';
+  document.getElementById('f-price').value = '';
+  document.getElementById('f-lessons').value = '';
+  document.getElementById('f-mentors').value = '';
+  document.getElementById('f-submit').textContent = 'Сохранить курс';
+  document.getElementById('f-error').textContent = '';
+  pendingUpload = null;
+  var imgInput = document.querySelector('#screen-edit input[type=file]');
+  if (imgInput) imgInput.value = '';
+  updateImgPreview(FALLBACK_IMG);
+}
+
+function deleteCourse(id) {
+  if (!isAdmin()) return;
+  var c = getCourse(id);
+  if (!c) return;
+  askConfirm({
+    icon: '🗑️',
+    danger: true,
+    title: 'Удалить курс?',
+    text: 'Курс «' + c.title + '» исчезнет из каталога и из списков «Мои курсы».',
+    okText: 'Удалить',
+    cancelText: 'Отмена'
+  }).then(function (ok) {
+    if (!ok) return;
+    db.courses = db.courses.filter(function (x) { return x.id !== id; });
+    for (var email in db.enrolled) {
+      db.enrolled[email] = db.enrolled[email].filter(function (cid) { return cid !== id; });
+    }
+    deleteFilesForCourse(c);
+    saveDB(db);
+    renderAdminList();
+    showToast('Курс удалён');
+  });
+}
+
+/* ================== 2.4 УПРАВЛЕНИЕ АДМИНИСТРАТОРАМИ ================== */
+function showAdminsScreen() {
+  if (!isAdmin()) { showToast('Раздел доступен только администратору'); return; }
+  renderAdminsList();
+  setScreen('screen-admins');
+}
+
+function renderAdminsList() {
+  var box = document.getElementById('admins-list');
+  var html = '';
+  for (var i = 0; i < db.users.length; i++) {
+    var u = db.users[i];
+    if (u.role !== 'admin') continue;
+    var isMe = !!session && u.email.toLowerCase() === session.email.toLowerCase();
+    html += '<div class="admin-user-row">' +
+      '<span class="u-ava" aria-hidden="true">' + esc(initials(u.name)) + '</span>' +
+      '<span><span class="t">' + esc(u.name) + (isMe ? ' — это вы' : '') + '</span><br>' +
+      '<span class="s">' + esc(u.email) + '</span></span>' +
+      '<span class="acts">' +
+        (isMe ? '' : '<button class="btn btn-danger btn-sm" type="button" onclick="removeAdmin(\'' + u.id + '\')">Убрать права</button>') +
+      '</span>' +
+    '</div>';
+  }
+  box.innerHTML = html;
+}
+
+function addAdminFormSubmit(ev) {
+  ev.preventDefault();
+  if (!isAdmin()) { showToast('Только администратор может добавлять администраторов'); return false; }
+  var nameEl = document.getElementById('a-name');
+  var emailEl = document.getElementById('a-email');
+  var passEl = document.getElementById('a-pass');
+  var errEl = document.getElementById('a-error');
+  var name = nameEl.value.trim();
+  var email = emailEl.value.trim().toLowerCase();
+  var pass = passEl.value;
+
+  if (name.length < 2) { errEl.textContent = 'Введите имя администратора.'; nameEl.focus(); return false; }
+  if (!/^\S+@\S+\.\S+$/.test(email)) { errEl.textContent = 'Введите корректную электронную почту.'; emailEl.focus(); return false; }
+  if (pass.length < 4) { errEl.textContent = 'Пароль должен содержать минимум 4 символа.'; passEl.focus(); return false; }
+  if (findUser(email)) { errEl.textContent = 'Пользователь с такой почтой уже зарегистрирован — выберите другую почту.'; return false; }
+
+  db.users.push({ id: uid('u'), name: name, email: email, pass: pass, role: 'admin' });
+  if (!db.enrolled[email]) db.enrolled[email] = [];
+  saveDB(db);
+  resetAdminForm();
+  renderAdminsList();
+  showToast('Администратор добавлен: ' + email);
+  return false;
+}
+
+function resetAdminForm() {
+  document.getElementById('a-name').value = '';
+  document.getElementById('a-email').value = '';
+  document.getElementById('a-pass').value = '';
+  document.getElementById('a-error').textContent = '';
+}
+
+function removeAdmin(id) {
+  if (!isAdmin()) return;
+  var u = null;
+  for (var i = 0; i < db.users.length; i++) {
+    if (db.users[i].id === id) u = db.users[i];
+  }
+  if (!u) return;
+  if (session && u.email.toLowerCase() === session.email.toLowerCase()) {
+    showToast('Нельзя убрать права у самого себя');
+    return;
+  }
+  askConfirm({
+    icon: '🛡️',
+    danger: true,
+    title: 'Убрать права администратора?',
+    text: '«' + u.name + '» (' + u.email + ') станет учеником и потеряет доступ к управлению курсами.',
+    okText: 'Убрать права',
+    cancelText: 'Отмена'
+  }).then(function (ok) {
+    if (!ok) return;
+    u.role = 'student';
+    saveDB(db);
+    renderAdminsList();
+    showToast('Права администратора убраны: ' + u.email);
+  });
+}
+
+/* ================== ЗАПУСК ================== */
+resetCourseForm();
+if (session) {
+  enterApp();
+} else {
+  document.getElementById('auth-screen').classList.add('active');
+}
+</script>
+</body>
+</html>
